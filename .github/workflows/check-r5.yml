@@ -1,0 +1,19 @@
+name: Check R5 public downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-r5.yml', 'install/ZimaShield-Setup.html']
+permissions: {}
+jobs:
+  anonymous:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Pull exact R5 without credentials
+        run: |
+          set -eu
+          export DOCKER_CONFIG="$(mktemp -d)"
+          IMAGE=ghcr.io/jacko88888/zimashield-r5@sha256:1d6ce834a5c00f57bacf305599cb467e658ee637cb4f7418467d89f3544fd888
+          docker pull --platform linux/amd64 "$IMAGE"
+          docker run --rm --network none --entrypoint python "$IMAGE" -B -c 'import bootstrap, entry, account, scheduler, native_monitor'
