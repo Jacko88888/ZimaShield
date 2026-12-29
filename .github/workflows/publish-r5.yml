@@ -1,0 +1,43 @@
+name: Build ZimaShield R5
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-r5.yml']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency: publish-zimashield-r5
+jobs:
+  publish:
+    if: github.repository == 'Jacko88888/ZimaShield' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      IMAGE: ghcr.io/jacko88888/zimashield-r5:0.7.0-r5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check snapshot and build for amd64
+        run: |
+          set -eu
+          python3 -B r5/scripts/verify-package.py
+          node tests/demo.cjs
+          docker build --pull --platform linux/amd64 --label org.opencontainers.image.source=https://github.com/Jacko88888/ZimaShield --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version=0.7.0-r5 -f r5/ZimaShield/Dockerfile.native -t "$IMAGE" r5/ZimaShield
+          docker run --rm --network none --entrypoint python "$IMAGE" -B -c 'import flask, cryptography, bootstrap, entry, scheduler, account, native_monitor'
+      - name: Run regression suite in disposable Linux container
+        run: |
+          docker run --rm --network none --mount type=bind,source="$GITHUB_WORKSPACE/r5",target=/snapshot,readonly --entrypoint sh "$IMAGE" /snapshot/scripts/run-tests.sh
+      - name: Publish verified R5 image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -f "$DOCKER_CONFIG/config.json"' EXIT
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
