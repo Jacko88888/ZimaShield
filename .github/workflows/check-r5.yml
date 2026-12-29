@@ -3,13 +3,17 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/check-r5.yml', 'install/ZimaShield-Setup.html']
-permissions: {}
+    paths: ['.github/workflows/check-r5.yml', 'install/**']
+permissions:
+  contents: read
 jobs:
   anonymous:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Pull exact R5 without credentials
         run: |
           set -eu
@@ -17,3 +21,18 @@ jobs:
           IMAGE=ghcr.io/jacko88888/zimashield-r5@sha256:1d6ce834a5c00f57bacf305599cb467e658ee637cb4f7418467d89f3544fd888
           docker pull --platform linux/amd64 "$IMAGE"
           docker run --rm --network none --entrypoint python "$IMAGE" -B -c 'import bootstrap, entry, account, scheduler, native_monitor'
+      - name: Test the offline installer in Chrome
+        run: |
+          set -eu
+          python3 install/builder.py sha256:1d6ce834a5c00f57bacf305599cb467e658ee637cb4f7418467d89f3544fd888
+          git diff --exit-code --stat -- install/ZimaShield-Setup.html
+          python3 -m venv "$RUNNER_TEMP/testenv"
+          "$RUNNER_TEMP/testenv/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/testenv/bin/python" install/test_setup.py
+      - name: Validate both Compose files and pull all four images without credentials
+        run: |
+          set -eu
+          export DOCKER_CONFIG="$(mktemp -d)"
+          docker compose -f /tmp/zimashield-fixture-2.yml config --quiet
+          docker compose -f /tmp/zimashield-fixture-7.yml config --quiet
+          docker compose -f /tmp/zimashield-fixture-7.yml pull --quiet
