@@ -9,7 +9,7 @@ permissions:
 jobs:
   anonymous:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -36,3 +36,6 @@ jobs:
           docker compose -f /tmp/zimashield-fixture-2.yml config --quiet
           docker compose -f /tmp/zimashield-fixture-7.yml config --quiet
           docker compose -f /tmp/zimashield-fixture-7.yml pull --quiet
+      - name: Start isolated fresh stack and verify owner setup
+        timeout-minutes: 8
+        run: bash install/runtime_check.sh
