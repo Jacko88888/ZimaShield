@@ -11,3 +11,6 @@
 !/.github/
 !/.github/ISSUE_TEMPLATE/
 !/.github/ISSUE_TEMPLATE/feedback.md
+!/docs/r5-review.md
+!/docs/test-device.md
+# The verified R5 snapshot is tracked explicitly. Keep new local state ignored.

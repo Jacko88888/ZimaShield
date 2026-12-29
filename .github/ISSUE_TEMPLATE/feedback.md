@@ -1,11 +1,15 @@
 ---
-name: Preview feedback
-about: Report an issue with the offline demo
+name: ZimaShield feedback
+about: Report a usability issue or a reproducible problem with synthetic data
 ---
-## View and steps
+Please read SECURITY.md before posting. Report security problems privately. Remove credentials, addresses, paths, logs and private screenshots.
 
-## Expected and actual result
+## Version and environment
 
-## Browser and screen size
+Offline v0.6 demo or R5 test build, browser, platform and ZimaOS version if applicable.
 
-Use sample data only. See SECURITY.md for sensitive reports.
+## Steps to reproduce using sample data
+
+## Expected result
+
+## Actual result
