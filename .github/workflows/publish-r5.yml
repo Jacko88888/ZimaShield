@@ -30,7 +30,7 @@ jobs:
           docker run --rm --network none --entrypoint python "$IMAGE" -B -c 'import flask, cryptography, bootstrap, entry, scheduler, account, native_monitor'
       - name: Run regression suite in disposable Linux container
         run: |
-          docker run --rm --network none --mount type=bind,source="$GITHUB_WORKSPACE/r5",target=/snapshot,readonly --entrypoint sh "$IMAGE" /snapshot/scripts/run-tests.sh
+          docker run --rm --network none --workdir /snapshot/ZimaShield --mount type=bind,source="$GITHUB_WORKSPACE/r5",target=/snapshot,readonly --mount type=bind,source="$GITHUB_WORKSPACE/r5/ZimaShield/Apps",target=/app/Apps,readonly --entrypoint sh "$IMAGE" /snapshot/scripts/run-tests.sh
       - name: Publish verified R5 image
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
