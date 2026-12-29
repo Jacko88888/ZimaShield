@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>ZimaShield | Offline demo</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#f4f7fd;font:16px/1.45 "Segoe UI",system-ui,sans-serif;--muted:#b0bdcd;--mint:#65e8c6;--amber:#ffc47a;--blue:#84b2ff;--card:#1c222c;--line:#303844}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--blue)}header,nav,button,.line,.hero,.hero>div,.status,.row{display:flex;align-items:center;gap:14px}header{height:66px;background:#191e26;border-bottom:1px solid var(--line);padding:0 26px}header strong{font-size:23px;letter-spacing:-.7px}header span{margin-left:auto;color:var(--muted)}small,.sub{color:var(--muted);font-size:14px}header small{background:#293340;padding:5px 12px;border-radius:20px}aside{width:212px;position:absolute;top:66px;bottom:0;border-right:1px solid var(--line);background:#14181f;min-height:650px}
+#tile{position:relative;width:130px;padding:0;margin:29px auto 32px}#tile svg{width:100%;height:auto}#tile b{position:absolute;bottom:-5px;left:32%;width:36%;border-radius:24px;border:2px solid #e8b46e;color:var(--amber);background:#222322;font-size:18px}
+nav{flex-direction:column;gap:5px}nav button{width:100%;height:57px;padding:0 21px;color:#bdc7d7;box-shadow:inset 4px 0 transparent}nav button[aria-current=true]{box-shadow:inset 4px 0 #4d91ff;background:#19283e;color:#97c0ff}nav button:hover,.card:hover,.row:hover{background:#253142}nav button:last-child{border-top:1px solid var(--line);margin-top:16px}svg{flex-shrink:0}main{margin-left:212px;padding:clamp(22px,3vw,52px) 4vw 24px}h1,h2,p{margin:0}h1{font-size:clamp(30px,3vw,48px);letter-spacing:-1.5px;line-height:1.15}p{color:var(--muted);margin-top:8px}.hero{justify-content:space-between;flex-wrap:wrap}.hero>div{gap:18px}.hero svg{color:var(--mint)}.status{color:var(--mint);font-weight:600;font-size:14px}.status:before{content:"";background:currentColor;width:8px;height:8px;border-radius:50%}
+.line,.row,.card,.box{border:1px solid var(--line);background:var(--card);border-radius:13px}.line{margin:26px 0;padding:22px 25px;background:linear-gradient(106deg,#292824,#1c222c);border-color:#484138;gap:20px}.line svg{color:var(--amber)}.line button{margin-left:auto;background:#2669dc;color:white;border-radius:8px;padding:11px 21px;white-space:nowrap;font-weight:600}.line button:hover{background:#317cf9}h2{font-size:20px;letter-spacing:-.4px}.line p{margin:3px 0 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{flex-direction:column;justify-content:center;gap:5px;min-height:clamp(150px,21vh,235px);padding:14px}.card strong{font-size:19px}.card svg{width:48px;height:48px;margin-bottom:8px;filter:drop-shadow(0 5px 9px #0004)}.card:hover{border-color:#6384b1}.box{padding:24px;margin:22px 0}.row{margin:12px 0;padding:19px;width:100%;text-align:left;justify-content:space-between;flex-wrap:wrap}.row span{color:var(--muted)}.row b{font-size:17px}.row small{color:var(--mint)}footer{margin-top:22px;color:var(--muted);font-size:13px}.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.tabs button{border:1px solid var(--line);border-radius:9px;padding:8px 15px}.tabs button[aria-pressed=true]{background:#23395a;color:#aed0ff}.tabs button:hover{border-color:#5988b8}iframe{width:100%;height:calc(100dvh - 210px);min-height:500px;border:none;margin-top:16px}body.docker main{padding:20px 12px}body.docker h1{font-size:27px}body.large{font-size:18px}body.large small{font-size:16px}
+@media(max-width:1100px){aside{width:170px}main{margin-left:170px;padding:22px}nav button{padding:0 11px;gap:9px;font-size:15px}.line{flex-wrap:wrap}.line button{margin-left:0}.line>div{flex:1;min-width:210px}.card strong{font-size:17px}}
+@media(max-width:850px){aside{position:static;width:100%;min-height:0}#tile{display:none}nav{flex-direction:row;overflow:auto}nav button,nav button:last-child{margin:0;border:none;white-space:nowrap;width:auto;flex:none}main{margin:0;padding:20px}.hero>div svg{display:none}header{padding:0 14px;gap:8px}header span{display:none}header small{margin-left:auto}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card{padding:10px 5px}.line{padding:16px}.line svg{display:none}.card small{font-size:13px}.card strong{font-size:16px}h1{font-size:29px}}
+
+aside{position:fixed;min-height:0;overflow:auto}header{position:sticky;top:0;z-index:2}
+header small{max-width:50%;text-align:center}#tile b{font-size:16px}.status.warn,.warn{color:var(--amber)}.status.neutral{color:var(--muted)}
+#tile[data-tone=warn] circle+circle{stroke:var(--amber)}#tile[data-tone=ok] b{color:var(--mint);border-color:var(--mint)}
+#tile[data-tone=neutral] b{color:var(--muted);border-color:#718092}#tile[data-tone=neutral] circle+circle{stroke:#718092}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.row{overflow-wrap:anywhere}.row>div{flex:1;min-width:180px}
+h1{font-size:clamp(28px,2.5vw,42px)}.row small{color:#a7c9f7}.card small{max-width:100%}
+footer{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+body.docker aside{width:76px}body.docker main{margin-left:76px;padding:0}body.docker #tile{width:57px}body.docker nav button{font-size:0;justify-content:center;padding:0;gap:0}
+body.docker iframe{display:block;margin:0;height:calc(100dvh - 66px);min-height:460px}
+@media(max-width:850px){aside,body.docker aside{position:static;width:100%}body.docker main{margin:0}body.docker nav button{font-size:15px;padding:0 10px;gap:8px}body.docker iframe{height:calc(100dvh - 128px)}}
+@media(max-height:705px) and (min-width:851px){#tile{width:84px;margin:14px auto 18px}nav button{height:46px}}
+@media(max-width:480px){header small{font-size:11px}header strong{font-size:19px}.hero>div{gap:0}.card{min-height:132px}.row{padding:14px}.line{margin:16px 0}}
+
+.tabs button:disabled{opacity:.45;cursor:default}details,select,input{background:var(--card);border:1px solid var(--line);color:inherit;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}select,input{font:inherit;max-width:100%}summary{cursor:pointer}#scan{background:#2369da}body.docker #tile b{font-size:12px}body.large .row,body.large .card strong{font-size:20px}.Critical small{color:#ff9c96}.Warning small{color:#fcd379}.Resolved small{color:#65e8c6}.tabs{flex-wrap:wrap}
+</style>
+<header><svg width="33" height="36" viewBox="0 0 32 36" fill="none" stroke="#65e8c6" stroke-width="2.6"><path d="M16 2 30 7v10q0 10-14 17Q2 27 2 17V7Z"/><path d="M9 17l5 5 10-11"/></svg><strong>ZimaShield · Offline demo</strong><span>Demo NAS</span><small id="stamp">Opening…</small></header>
+<aside><button id="tile" aria-label="Review notifications"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="100%"><defs><linearGradient id="case" x2="0" y2="1"><stop stop-color="#26374c"/><stop offset="1" stop-color="#0b111d"/></linearGradient><linearGradient id="band" x2="1" y2="1"><stop stop-color="#8affda"/><stop offset="1" stop-color="#19b7c1"/></linearGradient></defs><circle cx="80" cy="80" r="79" fill="url(#case)" stroke="#405063"/><circle cx="80" cy="80" r="68" fill="#101925" stroke="url(#band)" stroke-width="6"/><g fill="none" stroke="#e3f3ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="43" y="46" width="65" height="65" rx="8"/><path d="M54 58h15v39H54zM79 58h15v39H79zM51 116h8M56 87h10M82 87h9"/><path fill="#143c40" stroke="#63efc8" d="M106 73l21 8v14q0 16-21 27-21-11-21-27V81z"/><path d="M96 95l7 7 13-15"/></g></svg><b>–</b></button><nav></nav></aside><main></main>
+<script>
+const fixture={"/health": {"ok": true, "clamav": "PONG"}, "/api/engine": {"online": true, "version": "Simulated engine"}, "/api/status": {"active": {"id": 16, "status": "running", "files_scanned": 920, "files_total": 1800, "skipped": 2, "errors": 0, "infected": 0, "folders": ["Projects", "Documents"], "skipped_details": [{"file": "sample-disk.iso", "reason": "Exceeds stream limit"}, {"file": "cache.sqlite", "reason": "SQLite database"}], "started_at": "2026-01-03T01:00:00Z"}}, "/api/history": {"history": [{"id": 15, "status": "clean", "files_scanned": 561, "skipped": 2, "errors": 0, "infected": 0, "folders": ["downloads", "incoming"], "skipped_details": [{"file": "sample-disk.iso", "reason": "Exceeds stream limit"}, {"file": "cache.sqlite", "reason": "SQLite database"}], "started_at": "2026-01-02T01:00:00Z"}, {"id": 14, "status": "infected", "files_scanned": 920, "files_total": 1800, "skipped": 2, "errors": 0, "infected": 1, "folders": ["Projects", "Documents"], "skipped_details": [{"file": "sample-disk.iso", "reason": "Exceeds stream limit"}, {"file": "cache.sqlite", "reason": "SQLite database"}], "started_at": "2026-01-01T01:00:00Z"}]}, "/api/storage": {}, "/api/quarantine": {"items": []}, "/api/shield/events": {"events": []}, "/shield-state.json": {"schema": 1, "ts": 0, "dockerOK": true, "checks": [], "docker": [{"name": "demo-media", "condition": "healthy", "flags": [], "priority": "Info"}], "events": [], "warnings": [], "resolved": []}};
+fixture['/shield-state.json'].ts=Date.now()/1000;
+const preview=false;
+
+const names=['Dashboard','Protection','Docker access','Schedule','Notifications','Settings'];
+const paths=['M4 4h16v16H4zM4 10h16M11 10v10','M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10','M3 5h18v16H3zM7 3v5M17 3v5M3 11h18M7 15h3M14 15h3','M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 2v1','M3 6h6m4 0h8M3 18h10m4 0h4M11 4v4M15 16v4M3 12h2m4 0h12M7 10v4','M12 5a8 8 0 1 1-.01 0M10 2h4M18 6l2-2M12 13l4-4','M3 6h7l2 2h9v12H3zM3 10h18','M4 12a8 8 0 1 0 2-5L3 10M3 5v5h5M12 8v5l3 2','M12 3l10 18H2zM12 10v4m0 3v.2'];
+const icon=(i,n=23,c='currentColor')=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="'+c+'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[i]+'"/></svg>';
+const nav=document.querySelector('nav'),main=document.querySelector('main');
+nav.innerHTML=names.map((n,i)=>'<button title="'+n+'" aria-label="'+n+'" data-nav="'+i+'">'+icon(i)+n+'</button>').join('');
+document.querySelector('#tile').onclick=()=>show(4,1);
+
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.nav)});
+const $=q=>document.querySelector(q),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const stamp=$('#stamp'),tile=$('#tile'),badge=$('#tile b');
+const when=t=>t&&Number.isFinite(Date.parse(t))?new Date(t).toLocaleString('en-AU',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Australia/Sydney'}):'Time unavailable';
+const count=n=>Number.isSafeInteger(n)&&n>=0?n.toLocaleString('en-AU'):'—';
+const go=(i,text)=>'<button data-go="'+i+'">'+esc(text)+'</button>';
+const row=(a,b,c='')=>'<div class="row"><div><b>'+esc(a)+'</b><p>'+esc(b)+'</p></div><small>'+esc(c)+'</small></div>';
+const schedules=[['Every 30 minutes','Downloads · Incoming'],['Nightly at 1:15 am','Projects · Documents'],['Sundays at 3:15 am','Gallery · Media · Family photos']];
+let page=0,filter=0,selected='',busy=false,reading=false,feedback='',large=false;
+let dock=null;
+const state={ok:true,monitor:fixture['/shield-state.json'],incidents:[],engine:'Simulated ClamAV',time:'2026-01-03T01:10:00Z',active:fixture['/api/status'].active,history:fixture['/api/history'].history,folders:[],quarantine:[]};
+const validNum=x=>Number.isSafeInteger(x)&&x>=0;
+function title(x){return x?.folders?.length?x.folders.join(' · '):x?.root_label||'Scan'}
+function summary(x){return count(x.files_scanned)+' scanned · '+count(x.skipped)+' skipped · '+count(x.errors)+' errors · '+count(x.infected)+' detections'}
+function issues(x){return Boolean(x.infected||x.errors||x.skipped)}
+function progress(x){
+ const scanned=Number.isSafeInteger(x.files_total)&&x.files_total>0?count(x.files_scanned)+' of '+count(x.files_total)+' scanned':count(x.files_scanned)+' scanned';
+ return scanned+' · '+count(x.infected)+' detections · '+count(x.skipped)+' skipped · '+count(x.errors)+' errors'
+}
+function detailRows(x){
+ let html=x.skipped?'<p>'+esc(skipInfo(x).text)+'</p>':'';
+ if(x.infected)html+='<p>Detection records show what the scanner saw. A file may have since been removed.</p>';
+ for(const [key,num,label] of [['detections',x.infected,'detections'],['error_details',x.errors,'errors'],['skipped_details',x.skipped,'skipped entries']]){
+   const list=Array.isArray(x[key])?x[key]:[];
+   if(num>list.length)html+='<p>Details available for '+count(list.length)+' of '+count(num)+' '+label+'.</p>';
+   const entries=list.map(d=>row(d.file,d.reason||d.error||d.signature)).join('');
+   html+=key==='skipped_details'&&entries?'<details><summary>Skipped file details</summary>'+entries+'</details>':entries
+ }
+ return html
+}
+const policySkips=new Set(['Excluded by safety policy','Excluded by policy',
+ 'Excluded system or application-data name','Excluded system, database, quarantine or partial file',
+ 'Partial download','SQLite database']);
+const limitReason='Exceeds stream limit';
+function skipInfo(x){
+ const total=validNum(x.skipped)?x.skipped:0;
+ const sampled=new Map();
+ const list=Array.isArray(x.skipped_details)?x.skipped_details:[];
+ for(const detail of list.slice(0,total)){
+  const reason=typeof detail?.reason==='string'&&detail.reason?detail.reason:'Reason unavailable';
+  sampled.set(reason,(sampled.get(reason)||0)+1);
+ }
+ let groups=sampled,missing=Math.max(0,total-list.length);
+ const aggregate=x.skip_reason_counts;
+ if(aggregate&&typeof aggregate==='object'&&!Array.isArray(aggregate)){
+  const all=new Map(Object.entries(aggregate));
+  if([...all].every(([k,n])=>k&&validNum(n)&&n>0&&n<=total)&&
+     [...all.values()].reduce((a,b)=>a+b,0)===total&&
+     [...sampled].every(([k,n])=>(all.get(k)||0)>=n)){
+   groups=all;missing=0;
+  }
+ }
+ let unknown=missing,limited=0;
+ for(const [reason,n] of groups){
+  if(reason===limitReason)limited+=n;
+  else if(!policySkips.has(reason))unknown+=n;
+ }
+ return {unknown,limited,text:[...Array.from(groups,([k,n])=>count(n)+' × '+k),
+  ...(missing?[count(missing)+' without retained reasons']:[])].join(' · ')};
+}
+function notices(s){
+ const rows=[],seen=new Set();
+ const add=(level,label,detail)=>rows.push([level==='Critical'||level==='Warning'?1:0,label,detail,level]);
+ if(!s.ok)add('Warning','ClamAV status unavailable',s.reason);
+ if(preview)add('Warning','Docker storage access','Earlier checks found writable paths to Docker storage.');
+ const m=s.monitor;
+ if(s.ok&&!preview&&!m)add('Warning','Security monitor unavailable','No fresh host report. Check the collector.');
+ if(s.ok&&!preview&&s.incidents===null)add('Warning','Incoming event log unavailable','Check the event journal.');
+ for(const e of s.incidents||[]){
+ const level=e.resolved?'Resolved':e.kind==='detection'?'Critical':'Warning';
+ add(level,'Incoming · '+e.folder+' · #'+e.id,when(new Date(e.ts*1000).toISOString())+' · '+e.file+' · '+e.detail)
+ }
+ if(m){
+  for(const msg of m.warnings){
+ if(msg==='Detection recorded. Review scan details.'&&s.incidents?.some(e=>!e.resolved&&e.kind==='detection'))continue;
+ add(msg==='Detection recorded. Review scan details.'?'Critical':'Warning','Host monitoring',msg);
+ }
+  for(const pair of m.events)add('Information','Host event · '+when(new Date(pair[0]*1000).toISOString()),pair[1]);
+ }
+ for(const x of [s.active,...(s.history||[])].filter(Boolean)){
+  const active=x===s.active, key=title(x), label=(active?'Active scan':'History')+' · '+key;
+  const text=active?progress(x):when(x.finished_at||x.started_at)+' · '+x.status+' · '+summary(x);
+  const review=!active&&m?.resolved?.some(r=>r.id===x.id&&r.finished_at&&r.finished_at===x.finished_at&&r.infected===x.infected&&r.errors===x.errors&&r.skipped===x.skipped);
+  if(review){add('Resolved',label,text+' · Verified review on record');continue}
+  if(x.infected)add('Critical',label,text+' · Detection recorded. Verify the current file status.');
+  else if(x.errors||(!active&&x.status!=='clean'))add('Warning',label,text);
+  else add('Information',label,text);
+  const sk=skipInfo(x);
+  if((sk.unknown||sk.limited)&&!seen.has(key)){
+   seen.add(key);
+   const why=[sk.limited?count(sk.limited)+' over stream limit':'',sk.unknown?count(sk.unknown)+' other or unexplained skips':''].filter(Boolean).join(' · ');
+   add('Warning','Coverage · '+key,why+'. '+sk.text+' · One warning per folder scope. Open scan history for individual runs.');
+  }
+ }
+ return rows.sort((a,b)=>['Critical','Warning','Information','Resolved'].indexOf(a[3])-['Critical','Warning','Information','Resolved'].indexOf(b[3]))
+}
+function result(s){
+ const x=s.history?.[0];
+ if(!s.ok)return ['Scanner status unavailable',s.reason,'neutral'];
+ if(s.active)return [s.active.infected?'Detections during scan':'Scan in progress',title(s.active)+' · '+progress(s.active),issues(s.active)?'warn':''];
+ if(!x)return ['Simulated scan','No completed scan available.',''];
+ if(x.infected)return ['Detections recorded',summary(x),'warn'];
+ if(x.status!=='clean'||x.errors)return ['Check the last scan',summary(x),'warn'];
+ return ['Last scan found no threats',summary(x),x.skipped?'warn':'']
+}
+function render(){
+ const s=state,records=notices(s),n=records.filter(x=>x[0]).length,x=s.history?.[0],a=s.active;
+ const [heading,sub,tone]=result(s);
+ stamp.textContent=preview?'Offline preview':s.ok?'Simulation · '+when(s.time):'Status unavailable';
+ badge.textContent=n||'0';tile.dataset.tone=!s.ok?'neutral':n?'warn':'ok';
+ document.body.classList.toggle('docker',page===2&&!!dock);
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-current',j===page));
+ let h='<h1>'+esc(names[page]||['Scan history','Scan folders','Quarantine'][page-6])+'</h1>';
+ if(page===0){
+ h='<div class="hero"><div>'+icon(1,62)+'<div><h1>'+esc(heading)+'</h1><p>'+esc(sub)+'</p></div></div><div class="status '+tone+'">'+(preview?'Saved report':s.ok?'Simulated scan':'Check connection')+'</div></div>';
+ h+='<div class="line">'+icon(n?9:1,34)+'<div><h2>'+(n?n+' review item'+(n===1?'':'s'):'No issues flagged in available records')+'</h2><p>'+esc(n?records.find(r=>r[0])[1]+' · See details in Notifications.':x?title(x)+' · '+when(x.finished_at||x.started_at):'Check the scanner and schedule.')+'</p></div>'+go(4,n?'Review items →':'View activity →')+'</div><div class="grid">'+[
+ [6,'Scan folders',a?'View progress':preview?'View saved scope':s.folders?.length?s.folders.length+' approved':'Check approvals',7,'#75b0ff'],
+ [7,'Scan schedule','Sydney time',3,'#ffcb79'],[2,'Docker access',dock?dock.items.length+' saved containers':s.monitor?.dockerOK?count(s.monitor.docker.length)+' running':'Open a saved report',2,'#9cafff'],
+ [1,'Protection','Scanner & quarantine',1,'#65e8c6'],[8,'Scan history',x?when(x.finished_at||x.started_at):'View results',6,'#86cfff'],[4,'Notifications',n+' for review',4,'#c9a5ff']].map(([k,t,d,j,c])=>'<button class="card" data-go="'+j+'">'+icon(k,48,c)+'<strong>'+t+'</strong><small>'+esc(d)+'</small></button>').join('')+'</div>';
+ }
+ if(page===1)h+=row('ClamAV engine',s.engine||s.reason||'Version unavailable',preview?'Saved report':s.ok?'Online':'Unavailable')+row('Scheduled scanning','Seven folders in the example schedule. Check history to confirm completed runs.','Reported schedule')+row('Real-time scanning','Event alerts and scheduled scans do not block file access.','Unverified')+row('Quarantine','Review existing records. No automatic moves, restores or deletions from ZimaShield.',s.quarantine?count(s.quarantine.length)+' records':'Unavailable')+'<div class="tabs">'+go(7,'Scan folders')+go(8,'Review quarantine')+'</div>';
+ if(page===1&&s.monitor)h+=s.monitor.checks.map(r=>row(...r)).join('');
+ if(page===2){
+ if(s.monitor?.dockerOK&&!dock)h+='<p>Running containers · '+esc(when(new Date(s.monitor.ts*1000).toISOString()))+' · Configuration review</p>'+s.monitor.docker.map(d=>row(d.name,[d.condition,...d.flags].join(' · '),d.priority)).join('');
+
+
+
+ }
+ if(page===3)h+='<p>Sydney time · Saved configuration from the demo. Check scan history for actual runs.</p>'+schedules.map(v=>row(...v)).join('')+'<div class="tabs">'+go(6,'View scan history')+'</div>';
+ if(page===4)h+='<p>Recent records only. Critical means a detection needs review. Repeated skips are grouped by folder. Resolved requires a verified review.</p>';
+ if(page===4&&a&&issues(a)&&filter!==2)h+='<div class="tabs">'+go(7,'View active findings')+'</div>';
+ if(page===4)h+='<div class="tabs">'+['All','Review','Information','Critical','Warning','Resolved'].map((t,i)=>'<button data-filter="'+i+'" aria-pressed="'+(filter===i)+'">'+t+'</button>').join('')+'</div>'+(records.filter(r=>!filter||(filter===1?r[0]:r[3]===['','','Information','Critical','Warning','Resolved'][filter])).map(r=>'<section class="'+r[3]+'">'+row(r[1],r[2],r[3])+'</section>').join('')||'<p>No matching records.</p>')+'<div class="tabs">'+go(6,'See file details')+'</div>';
+ if(page===5)h+='<div class="tabs"><button id="large" aria-pressed="'+large+'">Larger text</button>'+(!preview?'<button id="refresh">Reset view</button>':'')+'</div>'+row('ZimaShield 0.6.0-rc1','Demo NAS',preview?'Offline preview':'ClamAV integration')+row('Time zone','Australia/Sydney')+row('Docker access','Report data stays in this browser.',dock?'Saved inventory':s.monitor?.dockerOK?'Live':'Disconnected')+(dock&&!preview?'<div class="tabs"><button id="clear">Close Docker report</button></div>':'');
+ if(page===6)h+='<p>Most recent dashboard records · Sydney time</p>'+((s.history||[]).map(v=>'<details><summary>'+esc(title(v))+' · '+esc(when(v.finished_at||v.started_at))+' · '+esc(v.status)+'</summary><p>'+esc(summary(v))+'</p>'+detailRows(v)+'</details>').join('')||'<p>No scan history available.</p>');
+ if(page===7){
+ h+=a?row(title(a),progress(a),a.phase)+detailRows(a):'';
+ h+=preview?'<p>Saved schedule · Manual scanning is disabled in this offline preview.</p>'+schedules.map(v=>row(...v)).join(''):'<p>Only approved individual folders are listed. Scans report findings without moving files.</p>';
+ if(!preview&&s.ok&&!a&&s.folders?.length){
+ const folders=s.folders;
+ if(!folders.includes(selected))selected='';
+ h+='<div class="box"><label>Approved folder <select id="folder"><option value="">Choose a folder</option>'+folders.map((v,j)=>'<option value="'+j+'" '+(selected===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label><div class="tabs"><button id="scan" '+(busy||!selected?'disabled':'')+'>Start scan</button></div></div>'
+ }else if(!preview&&!a)h+='<p>Manual scanning unavailable. Check the engine and existing folder approvals.</p>';
+ h+='<p role="status">'+esc(feedback)+'</p><div class="tabs">'+go(6,'Scan history')+'</div>'
+ }
+ if(page===8)h+='<p>Read-only records</p>'+(s.quarantine?.map(q=>row(q.original_path,q.signature,q.status)).join('')||(s.quarantine?'No quarantine records.':'Records unavailable.'));
+ main.innerHTML=h+'<footer><span>'+(preview?'Saved example · the demo · No Cube connection':s.ok?'Sample data · '+esc(when(s.time))+' · Sydney time':'ClamAV unavailable')+'</span><span>Badge counts issues in available records</span></footer>';
+}
+function show(i,f=0){page=i;filter=f;render()}
+main.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go!==undefined)show(+b.dataset.go);
+ if(b.dataset.filter!==undefined)show(4,+b.dataset.filter);
+ if(b.id==='large'){large=!large;document.body.classList.toggle('large',large);render()}
+
+ if(b.id==='refresh')show(0);if(b.id==='clear'){dock=null;render()}
+
+});
+show(0);
+</script></html>

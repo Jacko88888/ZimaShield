@@ -1,0 +1,13 @@
+*
+!/.gitignore
+!/README.md
+!/SECURITY.md
+!/demo/
+!/demo/index.html
+!/docs/
+!/docs/release.md
+!/tests/
+!/tests/demo.cjs
+!/.github/
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/feedback.md
