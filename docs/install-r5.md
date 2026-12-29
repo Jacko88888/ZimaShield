@@ -1,0 +1,39 @@
+# Install ZimaShield R5 on a ZimaOS test device
+
+**Community beta for amd64.** Use a fresh test device and sample files. This is a ZimaOS Custom App import. It has no local build step, GitHub sign-in or registry token. Leave existing installations and production storage alone.
+
+## 1. Prepare the file on your computer
+
+1. [Download ZimaShield Setup](https://github.com/Jacko88888/ZimaShield/raw/refs/heads/main/install/ZimaShield-Setup.html). If the browser shows text, use [Download ZIP](https://github.com/Jacko88888/ZimaShield/archive/refs/heads/main.zip), extract it and open `install/ZimaShield-Setup.html` in a browser.
+2. Enter the device's private LAN IPv4 address. Use a computer on the same subnet. Check that TCP 8099 is free and `/DATA/AppData/zimashield-r5` is unused. The setup page works offline and cannot check the server for you.
+3. In ZimaOS Files, create two separate test folders. Enter their full server paths under Downloads and Incoming. Do not enter mapped Windows drives or network share URLs. Optional slots allow two nightly and three weekly folders. Avoid system folders, aliases and nested folders.
+4. Select **Prepare installation file**. Keep this tab open. **Copy Compose** copies the configuration. **Copy owner code** copies a different value for the welcome screen only. Do not share either.
+
+## 2. Install through ZimaOS
+
+Open **Apps → Install Custom App → Import → Docker Compose**. Paste the generated configuration or import the downloaded file. Check the nine services and read-only test folders before selecting Install. Allow time for the first downloads and ClamAV signatures.
+
+The template pulls ZimaShield, ClamAV, nginx and ntfy at fixed digests. Only the dedicated collector mounts the Docker socket. It reports on this project only. The socket gives powerful host access even when mounted read-only. Review [security notes](../SECURITY.md) first. The gateway uses the specified private interface. Do not forward ports.
+
+## 3. Verify and sign in
+
+From the trusted ZimaOS administration interface, obtain the public file `/DATA/AppData/zimashield-r5/public/ZimaShield-LAN-CA.crt`. Compare its SHA-256 certificate fingerprint with the bootstrap log through a trusted channel. Only trust a match, preferably in a separate test browser profile. Never bypass a warning or share any private key.
+
+Open the ZimaShield tile or the HTTPS address printed by the helper. Enter your private owner code within two hours of first start. Create your account, confirm the folder selection and timezone, choose a schedule and save your recovery code offline. Close the helper and clear the clipboard.
+
+## 4. Confirm protection
+
+Check the scanner comes online, the expected folders appear, and a scan of a harmless sample file appears in history. Check skipped files separately. If alerts are enabled, use the [Android ntfy guide](../r5/docs/ANDROID-NTFY.md) to enrol the phone and confirm delivery. [Account recovery](../r5/docs/RECOVERY.md) and [troubleshooting](../r5/docs/TROUBLESHOOTING.md) are available separately.
+
+## If setup stops
+
+- **Image pull error** — Verify the generated file uses `ghcr.io/jacko88888/zimashield-r5@sha256:…`. The Compose file under `r5/ZimaShield/Apps` is a historical lab template. Never enter GitHub tokens or use the private R4 image.
+- **Waiting for storage** — Verify each source folder exists, is on a supported filesystem and is mounted read-only. Keep all paths separate. Do not broaden access or reset stored mount identities.
+- **Pairing expired or code lost** — Keep the state directory intact. Generating another file does not replace an existing claim. Stop and report the issue privately.
+- **Rollback** — Stop only the new test project and restore your pre-test snapshot if needed. Preserve app state and original folder contents. Upgrades over a previous installation and automatic updates are outside this beta.
+
+For feedback, include ZimaOS version, CPU architecture, step and a redacted error. Keep codes, paths, server addresses, credentials, raw logs and generated files private.
+
+## Verify the download
+
+The offline setup file for this build has SHA-256 `a6e24ebae09e08b056abf68cbcea367ad2d69bb5419ca1d02a230b73e8ebafc1`. It creates a different private pairing code for every installation. The Compose file uses the [tested R5 manifest](r5-review.md) by digest so future tag changes cannot silently change the image. Do not use this fresh-install wizard to update existing state.

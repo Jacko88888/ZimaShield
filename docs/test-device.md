@@ -1,4 +1,6 @@
-# Testing ZimaShield R5 on an isolated device
+# Optional developer build
+
+For the prebuilt R5 image, use [the ZimaOS setup guide](install-r5.md). The steps below reproduce the older local lab workflow.
 
 For a quick look without Docker, use the [offline demo](../README.md#try-the-offline-demo). This guide is for reviewers with a disposable amd64 Linux or ZimaOS environment. Start from an extracted copy of this repository. Keep the source separate from runtime data.
 

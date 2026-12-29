@@ -2,12 +2,21 @@
 
 ZimaShield helps you see which files ClamAV scanned, which files it skipped and which incidents need attention. It checks incoming files, runs scheduled scans and can send private phone alerts through **ntfy**. It reports detections without automatically moving or deleting files.
 
-**v0.7.0 R5 · Community source preview · amd64**
+**v0.7.0 R5 · Community test build · amd64**
 
-[Try the offline demo](#try-the-offline-demo) · [Review the source](r5/ZimaShield/) · [Build for a test device](docs/test-device.md) · [Check test results](docs/r5-review.md)
+[Try the offline demo](#try-the-offline-demo) · [Review the source](r5/ZimaShield/) · [Developer build](docs/test-device.md) · [Check test results](docs/r5-review.md)
 
-> **Installation status**  
-> R5 currently requires a local image build, private HTTPS trust and a one-time owner code. The ZimaOS App Store installer and graphical update path are still under test. The private R4 image is a different build.
+## Install on a fresh ZimaOS test device
+
+**[Download ZimaShield Setup](https://github.com/Jacko88888/ZimaShield/raw/refs/heads/main/install/ZimaShield-Setup.html)** · [Step-by-step installation](docs/install-r5.md) · [Android ntfy setup](r5/docs/ANDROID-NTFY.md)
+
+1. Open the downloaded HTML file locally. Enter your ZimaOS LAN IP and the full paths to two separate test folders. The helper runs offline.
+2. Choose **Prepare installation file** and keep the tab open. Use **Copy Compose** to import into ZimaOS **Install Custom App → Import → Docker Compose**. The four images download automatically, including the [public R5 image](https://github.com/Jacko88888/ZimaShield/actions/runs/52511467913). No local build, GitHub account or registry token is needed.
+3. Verify the private certificate as described in the [guide](docs/install-r5.md). Open ZimaShield and enter your one-time owner code. Save your separate recovery code.
+
+Use a disposable amd64 test device. This is a Custom App import. A clean native ZimaOS install and graphical update still need independent testing. The Docker collector has privileged socket access. See [security notes](SECURITY.md).
+
+If your browser shows the file as text, [download the ZIP](https://github.com/Jacko88888/ZimaShield/archive/refs/heads/main.zip), extract it and open `install/ZimaShield-Setup.html`. The older instructions and local image references inside `r5/` are preserved as the original test record. Use the helper above for this build.
 
 ![ZimaShield first-time setup showing owner verification](r5/screenshots/01-welcome-owner.png)
 
@@ -23,13 +32,13 @@ This standalone v0.6 preview uses sample data. It does not scan your device, req
 
 | Goal | Start here |
 | --- | --- |
-| Test on an isolated device | [Build and test guide](docs/test-device.md) · [Installation walkthrough](r5/docs/INSTALLATION.md) |
-| Set up an owner account | [Offline pairing utility](r5/ZimaShield/Pair-ZimaShield.html) · [Account setup preview](r5/screenshots/02-create-account.png) |
+| Test on an isolated device | [Install the prebuilt image](docs/install-r5.md) |
+| Set up an owner account | [Setup and pairing](docs/install-r5.md) · [Account setup preview](r5/screenshots/02-create-account.png) |
 | Choose folders and schedules | [Protection settings preview](r5/screenshots/03-protection.png). Select from storage already mounted read-only. |
 | Receive private phone alerts | [Android ntfy guide](r5/docs/ANDROID-NTFY.md) · [Phone enrolment preview](r5/screenshots/08-phone-enrolment.png) |
 | Reset a password or verify a restore | [Recovery guide](r5/docs/RECOVERY.md). Save your single-use recovery code offline. |
 | Understand a warning | [Troubleshooting](r5/docs/TROUBLESHOOTING.md) · [Security and reporting](SECURITY.md) |
-| Review the implementation | [Native Dockerfile](r5/ZimaShield/Dockerfile.native) · [Compose template](r5/ZimaShield/Apps/ZimaShield/docker-compose.yml) · [Regression tests](r5/ZimaShield/tests/) |
+| Review the implementation | [Native Dockerfile](r5/ZimaShield/Dockerfile.native) · [Historical lab template](r5/ZimaShield/Apps/ZimaShield/docker-compose.yml) · [Regression tests](r5/ZimaShield/tests/) |
 
 ## What a clean result means
 
