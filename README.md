@@ -1,26 +1,29 @@
 # ZimaShield for ZimaOS
 
-An independent community project for checking what a home server has scanned, which files it skipped and which events need attention.
+ZimaShield shows which files ClamAV checked, what it skipped and which incidents need attention. It supports scheduled scans, incoming-file checks, Docker monitoring and optional private ntfy phone alerts. It reports detections without automatically moving or deleting files.
 
-**Interactive preview** · This snapshot uses sample data from a modified 0.6.0 staging interface. The scanner, server, installer and live notification service are separate and are not included.
+**v0.7.0 R5 · Private review**  
+The candidate requires a local build and a prepared test device. The existing private registry image is R4. A fresh one-click App Store install and update remain unverified.
 
-## Try it locally
+[Browse the R5 source](r5/ZimaShield/) · [Read the installation guide](r5/docs/INSTALLATION.md) · [See all nine setup previews](r5/screenshots/)
 
-[Download the preview ZIP](https://github.com/Jacko88888/ZimaShield/archive/refs/heads/main.zip), extract it and open [demo/index.html](demo/index.html) in a browser. No Docker, server, login or network connection is required. The demo cannot inspect or change your files.
+![First-time owner verification with synthetic example data](r5/screenshots/01-welcome-owner.png)
 
-1. Open **Scan folders** to see an example scan in progress.
-2. Check **Notifications** to compare a simulated detection with a file skipped because of its size.
-3. Open **Scan history** and expand a run to see what was checked.
-4. Explore **Docker access** and **Schedule** to see the sample container and folder groups.
+## Choose a starting point
 
-The demo uses a fixed snapshot. All alerts, counts and times are examples. A skipped file has an unknown result.
+| Goal | Where to start |
+| --- | --- |
+| Explore the interface offline | Open [demo/index.html](demo/index.html) from the downloaded repository. This earlier v0.6 preview uses sample data and never scans your files. |
+| Review setup and storage | [Installation](r5/docs/INSTALLATION.md) and [offline pairing helper](r5/ZimaShield/Pair-ZimaShield.html). The wizard selects folders already mounted read-only. |
+| Set up phone alerts | [Android ntfy guide](r5/docs/ANDROID-NTFY.md) and [enrolment preview](r5/screenshots/08-phone-enrolment.png). Keep subscriber credentials private. |
+| Reset a password or check a backup | [Account and backup recovery](r5/docs/RECOVERY.md). Save the single-use recovery code when prompted. |
+| Investigate an issue | [Troubleshooting](r5/docs/TROUBLESHOOTING.md) and [private security reporting](SECURITY.md). |
+| Assess release readiness | [Test results](docs/r5-review.md), [known limitations](r5/docs/RELEASE-NOTES.md) and [proposed onboarding](r5/docs/ONBOARDING-PROPOSAL.md). |
 
-## What the live project does
+## Review the package
 
-The private installation combines scheduled ClamAV scans, incoming file checks, Docker and SSH monitoring, and optional ntfy alerts. Event monitoring does not block file access. Scan coverage depends on readable folders, exclusions and engine limits.
+The [r5 directory](r5/) preserves the exact review package. The application lives under [r5/ZimaShield](r5/ZimaShield/). The legacy source in [fixtures](r5/fixtures/) exists for migration tests only.
 
-## Feedback
+From the repository root, verify the packaged files with `python3 r5/scripts/verify-package.py`. See the [review notes](docs/r5-review.md) before running the regression suite.
 
-Which view helped you decide what to check next? If something was confusing, include your browser, screen size and the steps you took. Use only the sample data when sharing screenshots.
-
-[Maintenance checklist](docs/release.md) · [Security](SECURITY.md)
+A clean scan applies only to the files successfully checked. Review skipped files, inaccessible folders and missing monitoring sources separately.

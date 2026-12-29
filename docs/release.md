@@ -1,6 +1,6 @@
 # Preparing the live application for testers
 
-This branch contains a standalone interface preview. Run the offline checks with `node tests/demo.cjs`. They exercise the view logic using a minimal document stub. Check layout separately in desktop and mobile browsers.
+The demo directory contains the standalone v0.6 interface preview. See [R5 review results](r5-review.md) for the application candidate. Run the offline checks with `node tests/demo.cjs`. They exercise the view logic using a minimal document stub. Check layout separately in desktop and mobile browsers.
 
 Before distributing an installable build, use a clean working directory and review each file before the first commit.
 

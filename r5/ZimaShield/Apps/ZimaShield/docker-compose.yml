@@ -1,0 +1,908 @@
+{
+  "name": "zimashield-native",
+  "services": {
+    "bootstrap": {
+      "image": "zimashield-native:0.7.0-lab-r5",
+      "network_mode": "host",
+      "restart": "on-failure:3",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m"
+      ],
+      "mem_limit": "256m",
+      "entrypoint": [
+        "python",
+        "-B",
+        "/app/native/bootstrap.py"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/bootstrap",
+          "target": "/native/bootstrap",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/app-config",
+          "target": "/native/app-config",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/gateway",
+          "target": "/native/gateway",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ca-private",
+          "target": "/native/ca-private",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/public",
+          "target": "/native/public",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/scanner-config",
+          "target": "/native/scanner-config",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-config",
+          "target": "/native/ntfy-config",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-seed",
+          "target": "/native/ntfy-seed",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-token",
+          "target": "/native/ntfy-token",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/enrolment",
+          "target": "/native/enrolment",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ],
+      "environment": {
+        "ZIMASHIELD_OWNER_CLAIM_SHA256": "",
+        "ZIMASHIELD_LAN_IP": "",
+        "ZIMASHIELD_LAN_CIDR": "",
+        "ZIMASHIELD_TUNNEL_IP": "",
+        "ZIMASHIELD_TUNNEL_CIDR": "",
+        "ZIMASHIELD_TUNNEL_IFACE": "tun0"
+      }
+    },
+    "scanner": {
+      "image": "clamav/clamav@sha256:f911d3fd6d760baee16f8438d6c55611a01abc0270f6acda4d0383ad06f31c96",
+      "network_mode": "bridge",
+      "restart": "unless-stopped",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m",
+        "/var/run/clamav:mode=1777,size=16m",
+        "/var/log/clamav:mode=1777,size=16m"
+      ],
+      "mem_limit": "4g",
+      "cap_add": [
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "SETUID",
+        "SETGID"
+      ],
+      "entrypoint": [
+        "sh",
+        "-ec",
+        "i=0; while [ ! -s /bootstrap/ready.json ]; do i=$$((i+1)); [ \"$$i\" -lt 120 ] || exit 1; sleep 2; done; sha256sum -c /bootstrap/scanner.sha256; exec sh /cfg/start.sh"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/bootstrap",
+          "target": "/bootstrap",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/scanner-config",
+          "target": "/cfg",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/signatures",
+          "target": "/var/lib/clamav",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ],
+      "cpus": 2,
+      "depends_on": {
+        "bootstrap": {
+          "condition": "service_completed_successfully"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "test \"$$(echo PING | nc -w 3 127.0.0.1 3310)\" = PONG"
+        ],
+        "interval": "30s",
+        "timeout": "5s",
+        "retries": 3,
+        "start_period": "6m"
+      }
+    },
+    "dashboard": {
+      "image": "zimashield-native:0.7.0-lab-r5",
+      "network_mode": "service:scanner",
+      "restart": "unless-stopped",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m"
+      ],
+      "mem_limit": "768m",
+      "entrypoint": [
+        "python",
+        "-B",
+        "/app/native/entry.py"
+      ],
+      "environment": {
+        "PYTHONPATH": "/app/native:/app/dashboard",
+        "CLAMAV_HOST": "127.0.0.1",
+        "ZIMASHIELD_SCHEDULED_BULK": "2",
+        "ZIMASHIELD_SCAN_CACHE": "/scan-cache",
+        "ZIMASHIELD_SIGNATURE_DIR": "/clamav-signatures",
+        "TZ": "UTC"
+      },
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/bootstrap",
+          "target": "/bootstrap",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/app-config",
+          "target": "/app-config",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/data",
+          "target": "/data",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/cache",
+          "target": "/scan-cache",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/app-io",
+          "target": "/s",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/feed",
+          "target": "/shield-feed",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/signatures",
+          "target": "/clamav-signatures",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/scanner-config",
+          "target": "/scanner-config",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/slots",
+          "target": "/native-placeholders",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/enrolment",
+          "target": "/enrolment",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-health",
+          "target": "/ntfy-health",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/scope-proof",
+          "target": "/scope-proof",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/slots/downloads",
+          "target": "/scheduled-scan/downloads",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/slots/incoming",
+          "target": "/scheduled-scan/incoming",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/slots/construction",
+          "target": "/scheduled-scan/construction",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/slots/documents",
+          "target": "/scheduled-scan/documents",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/slots/gallery",
+          "target": "/scheduled-scan/gallery",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/slots/media",
+          "target": "/scheduled-scan/media",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/slots/photos",
+          "target": "/scheduled-scan/photos",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ],
+      "cpus": 1,
+      "depends_on": {
+        "scanner": {
+          "condition": "service_started"
+        },
+        "bootstrap": {
+          "condition": "service_completed_successfully"
+        }
+      }
+    },
+    "gateway": {
+      "image": "nginx@sha256:1881968aff6f7cdcc4b888c00a11f4ce241ad7ec957e0cb4a9e19e93a3ff87ea",
+      "network_mode": "host",
+      "restart": "unless-stopped",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m"
+      ],
+      "mem_limit": "128m",
+      "cap_add": [
+        "SETUID",
+        "SETGID",
+        "CHOWN"
+      ],
+      "entrypoint": [
+        "sh",
+        "-ec",
+        "i=0; while [ ! -s /bootstrap/ready.json ]; do i=$$((i+1)); [ \"$$i\" -lt 120 ] || exit 1; sleep 2; done; sha256sum -c /bootstrap/gateway.sha256; nginx -t -c /gateway/nginx.conf; exec nginx -c /gateway/nginx.conf -g 'daemon off;'"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/bootstrap",
+          "target": "/bootstrap",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/gateway",
+          "target": "/gateway",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/app-io",
+          "target": "/s",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/reports",
+          "target": "/reports",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-io",
+          "target": "/n",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ],
+      "depends_on": {
+        "bootstrap": {
+          "condition": "service_completed_successfully"
+        }
+      }
+    },
+    "ntfy-init": {
+      "image": "binwiederhier/ntfy@sha256:f2419f405127afa868f10985c1a41449e673477cee1eb19994339a5ae8b592e7",
+      "network_mode": "none",
+      "restart": "on-failure:3",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m"
+      ],
+      "mem_limit": "128m",
+      "entrypoint": [
+        "sh",
+        "-ec",
+        "i=0; while [ ! -s /bootstrap/ready.json ]; do i=$$((i+1)); [ \"$$i\" -lt 120 ] || exit 1; sleep 2; done;  exec sh /etc/ntfy/init.sh"
+      ],
+      "user": "0:0",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/bootstrap",
+          "target": "/bootstrap",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-config",
+          "target": "/etc/ntfy",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-seed",
+          "target": "/seed",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-token",
+          "target": "/token",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-db",
+          "target": "/db",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-io",
+          "target": "/n",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ],
+      "depends_on": {
+        "bootstrap": {
+          "condition": "service_completed_successfully"
+        }
+      }
+    },
+    "ntfy": {
+      "image": "binwiederhier/ntfy@sha256:f2419f405127afa868f10985c1a41449e673477cee1eb19994339a5ae8b592e7",
+      "network_mode": "none",
+      "restart": "unless-stopped",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m"
+      ],
+      "mem_limit": "128m",
+      "entrypoint": [
+        "sh",
+        "-ec",
+        "i=0; while [ ! -s /token/ready ]; do i=$$((i+1)); [ \"$$i\" -lt 120 ] || exit 1; sleep 2; done;  exec ntfy serve --config /etc/ntfy/server.yml"
+      ],
+      "user": "0:0",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-config",
+          "target": "/etc/ntfy",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-token",
+          "target": "/token",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-db",
+          "target": "/db",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-io",
+          "target": "/n",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ],
+      "depends_on": {
+        "ntfy-init": {
+          "condition": "service_completed_successfully"
+        }
+      }
+    },
+    "scheduler": {
+      "image": "zimashield-native:0.7.0-lab-r5",
+      "network_mode": "none",
+      "restart": "unless-stopped",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m"
+      ],
+      "mem_limit": "128m",
+      "entrypoint": [
+        "python",
+        "-B",
+        "/app/native/scheduler.py"
+      ],
+      "environment": {
+        "TZ": "UTC"
+      },
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/app-config",
+          "target": "/app-config",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/app-io",
+          "target": "/s",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/scheduler-state",
+          "target": "/scheduler-state",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ]
+    },
+    "docker-collector": {
+      "image": "zimashield-native:0.7.0-lab-r5",
+      "network_mode": "none",
+      "restart": "unless-stopped",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m"
+      ],
+      "mem_limit": "128m",
+      "entrypoint": [
+        "python",
+        "-B",
+        "/app/native/collector.py"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/var/run/docker.sock",
+          "target": "/var/run/docker.sock",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/collector-output",
+          "target": "/collector-output",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/scope-proof",
+          "target": "/scope-proof",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ]
+    },
+    "monitor": {
+      "image": "zimashield-native:0.7.0-lab-r5",
+      "network_mode": "none",
+      "restart": "unless-stopped",
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "tmpfs": [
+        "/tmp:mode=1777,size=64m"
+      ],
+      "mem_limit": "192m",
+      "entrypoint": [
+        "python",
+        "-B",
+        "/app/native/native_monitor.py"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/bootstrap",
+          "target": "/bootstrap",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/app-config",
+          "target": "/app-config",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/app-io",
+          "target": "/s",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/data",
+          "target": "/data",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/feed",
+          "target": "/shield-feed",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-token",
+          "target": "/ntfy-token",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-io",
+          "target": "/n",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/enrolment",
+          "target": "/enrolment",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/ntfy-health",
+          "target": "/ntfy-health",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/collector-output",
+          "target": "/collector-output",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/scheduler-state",
+          "target": "/scheduler-state",
+          "read_only": true,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/monitor-state",
+          "target": "/monitor-state",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        },
+        {
+          "type": "bind",
+          "source": "/DATA/AppData/${AppID:?ZimaOS graphical installer must provide an app data identity}/reports",
+          "target": "/reports",
+          "read_only": false,
+          "bind": {
+            "create_host_path": true
+          }
+        }
+      ]
+    }
+  },
+  "x-casaos": {
+    "id": "io.zimashield.security",
+    "main": "gateway",
+    "index": "/static/zimashield/index.html",
+    "port_map": "8099",
+    "scheme": "https",
+    "icon": "./icon.png",
+    "title": {
+      "en_US": "ZimaShield"
+    },
+    "tagline": {
+      "en_US": "Private security monitoring and detection-only scanning"
+    },
+    "description": {
+      "en_US": "Native graphical installation review. Private HTTPS, owner verification, read-only protected folders, independent phone credentials."
+    },
+    "category": "Others",
+    "architectures": [
+      "amd64"
+    ],
+    "version": "0.7.0",
+    "tips": {
+      "before_install": {
+        "en_US": "PRIVATE REVIEW: built local image required. In ZimaOS App Settings map actual protected folders to the seven named slots, keeping each mount read-only. Downloads and Incoming must be distinct. Generate a high-entropy one-time owner code with the offline pairing generator, paste only its SHA-256 digest into the bootstrap installer setting, and retain the code privately for setup. Trust only the verified public CA saved in AppData/public. No public service. Docker collector has root-equivalent read-only-mounted socket, isolated from the dashboard. SSH journal coverage requires a separate verified host-log integration."
+      }
+    }
+  }
+}

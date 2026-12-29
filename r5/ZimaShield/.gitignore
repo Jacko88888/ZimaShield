@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+*.htpasswd
+.env
+state/
+private/
+runtime/
+*.log
+*.zip

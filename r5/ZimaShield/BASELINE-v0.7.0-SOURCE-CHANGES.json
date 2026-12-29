@@ -1,0 +1,137 @@
+{
+  "baseline_archive_sha256": "5d424060555d52f552aebf508f28eba96709a923c68c4f14b9503eed0d7ed93b",
+  "changes": {
+    "BASELINE-v0.6.0-test-receipt.json": {
+      "status": "added",
+      "sha256": "5d027c06e66556543168139d9bbcd3e6219a65dcf5957c0e8583d8426b818838"
+    },
+    "BROWSER-ACCEPTANCE.json": {
+      "status": "added",
+      "sha256": "9d0e21b8f5b6e967e9b32e4c188c88623bd2c79cda9797aa9a2937dd9aac72f1"
+    },
+    "INSTALLATION-GATES.md": {
+      "status": "added",
+      "sha256": "3419bac08dc6a565817fe5f7390c91836134834c859e03ba35f50cbc46fa523f"
+    },
+    "Install-ZimaShield.pyw": {
+      "status": "added",
+      "sha256": "27885a4b7091b01f797283a442549c54254729f09cc765224022ff47f85d0910"
+    },
+    "LINUX-ACCEPTANCE.json": {
+      "status": "added",
+      "sha256": "1da06f1f2698377f17f22959da194d4c352005f02ac02d015baba86286187fdc"
+    },
+    "MIGRATION.md": {
+      "status": "added",
+      "sha256": "641bf17b3843198adbc10fd01105f81952797ff0db74668fa2e0e0d61ab352d4"
+    },
+    "PRIVATE-ALERTS.md": {
+      "status": "changed",
+      "sha256": "d76faf9d0b45c4eb69a768e3b62fd68ba38654a080c16a857a19a5d289194118"
+    },
+    "README.md": {
+      "status": "changed",
+      "sha256": "8e84357d5f4ed20b7cf5cc8125fa7a01df1818bd9499c70af8d10e6ef6d9d9ff"
+    },
+    "RELEASE-REVIEW.md": {
+      "status": "changed",
+      "sha256": "dc4e314d829d9c6b36da8935ac40d0f57114cd6035501911c0f9c3b18843d853"
+    },
+    "VERIFICATION.md": {
+      "status": "changed",
+      "sha256": "ff3ea9918525b9bd0640ef1823a16dbfc02fc27f8f86d23000782faed410d93e"
+    },
+    "configure.py": {
+      "status": "changed",
+      "sha256": "09b000956ebd883f1c52e938e98b1c5eadc8326265334d2a45284db1685cecec"
+    },
+    "dashboard/Dockerfile": {
+      "status": "changed",
+      "sha256": "bc6e615b85fec6439c50d7ef6920c5e45a64acd3876c85a3e8474d68770b3175"
+    },
+    "dashboard/account.py": {
+      "status": "added",
+      "sha256": "d0bfe64d1674b38cf880da040c595a541445d3f4e867dd90b034419fe04b0ff1"
+    },
+    "dashboard/account_assets/account.css": {
+      "status": "added",
+      "sha256": "33b02a0050d40822497f6370ce3ad77accaefd7255386a6c8ca26c391c46c4e1"
+    },
+    "dashboard/account_assets/account.js": {
+      "status": "added",
+      "sha256": "5bfd8a2e93183699ae0a98e145b68c1dbb9920505b53ff6fb8a07b15bdcf06be"
+    },
+    "dashboard/account_assets/brand.png": {
+      "status": "added",
+      "sha256": "3079c515b208e91cbbc7b20a55f69b597be7df20dd0834db95cfd5da07545bdd"
+    },
+    "dashboard/app.py": {
+      "status": "changed",
+      "sha256": "fbd23fc91da036cf0e5829ac56ff1c289341f0fa4936c7e587556af7e1a383bc"
+    },
+    "dashboard/static/zimashield/shield.css": {
+      "status": "changed",
+      "sha256": "1dd5fc97b8521394a55c98e4c8187d87374533c3d8023f05462c45c0448026a8"
+    },
+    "dashboard/static/zimashield/shield.js": {
+      "status": "changed",
+      "sha256": "21bebad3846c8681b0d3e74b65618eba4a0fc9752c51e88e33caf4df61189129"
+    },
+    "dashboard/templates/account.html": {
+      "status": "added",
+      "sha256": "5ed5d9501abe202ec3a5b09425cb471eb42ebe7c89f979c11f98c01ef6c6afdb"
+    },
+    "install.sh": {
+      "status": "changed",
+      "sha256": "e3dc7bd6b90c8c1a7f37aebb581a580639ba2af481df5536e69cd1453e3178c4"
+    },
+    "install_host.py": {
+      "status": "added",
+      "sha256": "5677aa3e1f807a859f09125703b01d8b15b736bf7e1d6e48d11c1598cd54f927"
+    },
+    "installer_gui.py": {
+      "status": "added",
+      "sha256": "b96c6caee0d9471479773aae672f280a3e2ee2d3daacd71b7093d4bdcecade1d"
+    },
+    "isolated_acceptance.py": {
+      "status": "changed",
+      "sha256": "2fe360bfa00ce3937628536126ddeef20774e7435ac7dfcd7bf4f243ebf19538"
+    },
+    "monitor/incidents.py": {
+      "status": "changed",
+      "sha256": "6a727b1f9ebd0fcd94acde48d17b91b2f63ec05945c6387f98de37729ff9ec78"
+    },
+    "monitor/monitor.py": {
+      "status": "changed",
+      "sha256": "938a3899adee23f93cff2309a00038f92cdac786316240540b9aef3b58f7be89"
+    },
+    "provision_alerts.py": {
+      "status": "changed",
+      "sha256": "07d7e4bc1e6bf2b008600ad3c30154fb89ee7d286d32b09dcbd0cc57df1cd3d6"
+    },
+    "scheduler/runner.py": {
+      "status": "changed",
+      "sha256": "7feb7c64080341bc0b70e9b96c4f6d9d27e2b06fdceb67d9652cbdaf1d4deeba"
+    },
+    "tests/browser_acceptance.py": {
+      "status": "added",
+      "sha256": "0afd31fa8623eebf7eccf141ec338c89f763e5fd38e4413be8ee0f8f7d83c2c7"
+    },
+    "tests/test_account.py": {
+      "status": "added",
+      "sha256": "0d6dbd3ff998951437e8f81a7f4ee8d40586f88dccd2a81a425fce317cace358"
+    },
+    "tests/test_schedule_account.py": {
+      "status": "added",
+      "sha256": "2af227de91fdb10d0869157229954d2fbd9ceca89eb60ef5dba2e0e290a9f29b"
+    },
+    "tests/test_upgrade.py": {
+      "status": "added",
+      "sha256": "9685f5d3d7dc6c5b40506559b0ccad966154218cef98d0bb2101a6d94be8cea0"
+    },
+    "upgrade.py": {
+      "status": "added",
+      "sha256": "13886e6e4ffbd72979b6019cde92b73ddaa428065d1f85effcda318886d8cb67"
+    }
+  }
+}

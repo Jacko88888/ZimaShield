@@ -1,0 +1,24 @@
+{
+  "original_board_test_count": 110,
+  "original_board_result": "PASS",
+  "original_manifest_entries": 104,
+  "review_source_entries": 105,
+  "changed_source_files": [
+    "Apps/ZimaShield/docker-compose.yml",
+    "README.md",
+    "dashboard/account.py",
+    "dashboard/static/zimashield/shield.js",
+    "native/composegen.py"
+  ],
+  "added_source_files": [
+    "Dockerfile.r5"
+  ],
+  "removed_source_files": [],
+  "review_python_ast_files_passed": 92,
+  "review_javascript_syntax_files_passed": 7,
+  "legacy_manifest": "PASS",
+  "known_personal_and_secret_pattern_scan": "PASS",
+  "actual_certificate_database_key_files_present": false,
+  "offline_screenshots": 9,
+  "review_copy_linux_suite_rerun": "Not run: Windows Docker engine unavailable; original Linux suite receipt included. Review-only normalizations require independent Linux release acceptance."
+}

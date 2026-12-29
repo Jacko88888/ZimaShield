@@ -1,0 +1,9 @@
+{
+  "downloads": "/absolute/path/to/Downloads",
+  "incoming": "/absolute/path/to/Incoming",
+  "construction": "/absolute/path/to/Construction",
+  "documents": "/absolute/path/to/Documents",
+  "gallery": "/absolute/path/to/Gallery",
+  "media": "/absolute/path/to/Media",
+  "photos": "/absolute/path/to/Photos"
+}

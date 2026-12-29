@@ -1,0 +1,24 @@
+# Historical v0.7.0 standalone review; not native acceptance
+
+# v0.7.0 verification - 29 December 2026
+
+**Review candidate; not deployment/publication approved.** The live device was not accessed or modified during v0.7 development.
+
+## Executed successfully
+- 20 new Linux regression tests passed independently. These cover fresh owner proof with pre-verification, no default account, CSRF, key restrictions, password hashing, recovery code consumption and replacement, persisted sessions across an account-store restart, rate limiting, login, credential changes, sign-out-all, idle/absolute expiry, schedule choices, required watcher roots, SHA-512 crypt verification including 160,000 rounds, and the offline migration.
+- Full regression attempt: **63 of 64 passed**. The remaining existing private transport test could not create an AF_UNIX socket in the isolated executor (PermissionError: Operation not permitted). It was not suppressed or weakened. The original baseline's 44-test receipt is retained separately as historical evidence, not a v0.7 pass.
+- Real Chromium 158 acceptance: **26 checks passed**, using actual dashboard application routes and JS served over a real isolated HTTPS listener; a private fixture CA was imported into an isolated browser trust database, without disabling TLS validation. Independent HTTPS on two loopback IPs verified both SANs and session revocation across addresses. Owner-proof failure, wizard, visibility toggle, folder/schedule selection, recovery download, login, username/password change, regeneration, old-code rejection, reset, revoke-all, mobile layout and existing-owner migration passed. Both scanner and watch calls were explicitly synthetic fixtures; the two addresses simulated two dashboard routes, not real ZimaClient.
+- Fresh host state generation tested in isolation with actual certificate generation and CA/IP verification, exact private Compose structure, no dashboard Basic auth, no Docker socket in the web container, explicit internal-header stripping, protected report auth_request configuration and no host ports in sandbox mode.
+- Quiesced v0.6 generated-state migration tested against an independent baseline artifact. Original source hashes unchanged; staged history DB byte SHA-256 and integrity, quarantine payload, separate ntfy credential data, TLS keys, profiles/scopes and paused Construction selection preserved. Synthetic legacy eight-character password migrated successfully through browser. A separate legacy hash test verified 160,000-round SHA-512 crypt.
+- Python compilation and JavaScript syntax checks passed. Screenshot review contains 14 actual Chromium captures (desktop, mobile, migration variants). Recovery-code screenshots show only disposable synthetic codes; fixture servers and private test state were closed on completion.
+
+## Not yet verified / release blockers
+1. The isolated workspace has no Docker daemon, nginx binary, ClamAV daemon or AF_UNIX socket-server permission. The actual v0.7 pinned Docker image build and nginx/ClamAV/v0.7 private ntfy end-to-end harness cannot be run here. The supplied harness retains these hard gates, including anonymous monitor denial, real scheduled and incoming EICAR detection, incremental receipts, TLS account recovery, separate ntfy ACL and restart persistence.
+2. Native, no-terminal first-time install on a clean headless ZimaOS host (including graphical import/build, exact owner verification handoff, persistent state and mounts, trust, host monitor and scheduler startup and reboot). Local desktop GUI installer code exists but has not performed a full Docker host installation. No unpublished image dependency was silently substituted.
+3. A custom live Cube's exact dual-gateway/tunnel migration and remote client boot recovery require an independent pinned adapter and a disposable environment. Version 0.7 does not change a live gateway, CA, ntfy subscriber or scan data. Actual phone delivery on the new version is not claimed.
+4. Public release also needs independent review, licensing/asset confirmation, and owner approval.
+
+## Reproduce
+Run the regression suite on a disposable Linux host with the pinned dashboard requirements. Set ZIMASHIELD_LEGACY_PACKAGE to a verified extracted version 0.6 review package if running the snapshot migration test; the test otherwise explicitly skips. Run `tests/browser_acceptance.py` with CHROMIUM_PATH set to a local Chromium, Playwright installed, OpenSSL and certutil available. The browser test creates and trusts a temporary fixture-only CA, uses only 127.0.0.1/127.0.0.2 and removes its private test state at completion. Neither test should ever bind a real Cube folder, Docker socket or subscriber.
+
+Full Docker: run `isolated_acceptance.py` on a disposable Linux test host with copied official ClamAV definitions, not on a running production Cube. Review actual output; failure is a deployment stop, not authorisation to fallback to an old image.

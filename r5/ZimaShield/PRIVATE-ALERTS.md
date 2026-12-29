@@ -1,0 +1,9 @@
+# Private phone notifications
+
+The v0.7 account password and the ntfy phone subscriber are independent. Changing dashboard credentials, regenerating recovery codes, password recovery and signing out all sessions never rewrite the subscriber password, publisher token, ntfy database, CA or listener. No default subscriber is shipped.
+
+Select the optional private ntfy provisioning in the local graphical installer if you want a new private service. Save the separate, locally generated enrollment file before completing setup. The official pinned ntfy CLI provisions a new deny-all database with scoped write-only publisher and read-only subscriber. The browser only records the owner's preference; if no verified private service is provisioned, delivery remains pending. Never enter an anonymous or public notification URL or reuse unrelated credentials.
+
+During upgrade preserve the original private ntfy database, publisher token, topic and TLS trust as separate state. For a generated v0.6 snapshot, the staged migration verifies the presence of private configuration and defaults the preference to enabled when the old service was configured. User may explicitly disable it. The monitor reads the account preference through its existing local Unix socket using a root-held internal credential. Old scan and review events remain dashboard-only; new security events and recoveries retain incident-only deduplication. Branded failed-login events are logged without usernames, passwords, tokens or addresses for the host incident monitor.
+
+Phone enrollment on Android: trust only the verified public CA, subscribe to the exact private HTTPS topic and authenticate using the independent private subscriber enrollment. Do not bypass certificate warnings. The actual handset and private ntfy transport on a new installation are required acceptance gates; this v0.7 review did not send a phone alert or access an existing subscription.

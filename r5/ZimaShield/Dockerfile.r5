@@ -1,0 +1,4 @@
+FROM zimashield-native:0.7.0-lab-r4
+COPY dashboard /app/dashboard
+COPY native /app/native
+COPY monitor /app/monitor

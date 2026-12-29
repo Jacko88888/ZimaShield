@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-29",
+  "status": "review_only_not_deployment_certified",
+  "source_baseline_sha256": "049e8c4af7815744dc444c696a9eea73194d1f43a5a527c092418a15f3d28851",
+  "linux_suite": {
+    "tests": 84,
+    "passed": 83,
+    "error": 1,
+    "skipped": 0,
+    "blocked_test": "test_private_transport_receipt_and_explicit_reject",
+    "error_detail": "PermissionError: [Errno 1] Operation not permitted creating AF_UNIX socket",
+    "native_tests_passed_after_compose_fix": 20
+  },
+  "browser": {
+    "fixture_only": true,
+    "tls_trusted_without_bypass": true,
+    "screens": [
+      "01-welcome-owner-verification.png",
+      "12-mobile-first-time-setup.png",
+      "02-create-account.png",
+      "03-protection-folders-and-schedules.png",
+      "04-review-and-complete.png",
+      "05-save-recovery-code.png",
+      "06-account-and-security.png",
+      "15-private-phone-enrollment.png",
+      "07-branded-login.png",
+      "08-regenerate-recovery-code.png",
+      "09-forgot-password.png",
+      "10-reset-success-replacement-code.png",
+      "11-mobile-login.png",
+      "13-existing-owner-migration.png",
+      "14-migration-protection-preserved.png"
+    ],
+    "checks": [
+      "ca_chain_and_both_ip_sans",
+      "browser_trusted_https",
+      "mobile_setup_no_overflow",
+      "owner_proof_rejected_before_registration",
+      "wizard_step_2",
+      "visibility_toggle",
+      "review_previous_selections",
+      "single_use_code_format",
+      "download_matches_code",
+      "dashboard_open_after_setup",
+      "stored_real_schedule",
+      "native_timezone_and_phone_preference",
+      "excluded_manual_scope",
+      "second_host_login",
+      "credential_change_backend",
+      "other_host_session_revoked",
+      "private_enrollment_current_password_and_hidden_secret",
+      "new_credentials_login",
+      "regenerated_code_differs",
+      "old_code_rejected",
+      "password_reset_new_code",
+      "reset_revokes_sessions",
+      "all_sessions_revoked",
+      "mobile_no_horizontal_overflow",
+      "no_javascript_errors",
+      "migration_paused_folder_not_listed",
+      "migration_phone_preference_preserved",
+      "legacy_owner_migrated_in_browser"
+    ]
+  },
+  "browser_scope": "Actual Chromium trusted test CA and real application routes; synthetic storage/ClamAV/ntfy and loopback dual IPs instead of ZimaClient",
+  "compose": {
+    "version": "2.40.0-desktop.1",
+    "sha256": "2a322033045c94a50b5834e8a56776dd2b4a6e2bc102d2f28b8de9d8b2299632",
+    "offline_config_pass": true,
+    "missing_app_id_rejected": true,
+    "services": 9,
+    "published_ports": 0,
+    "protected_mounts": 7,
+    "all_protected_mounts_read_only": true,
+    "socket_holders": [
+      "docker-collector"
+    ],
+    "host_network": [
+      "bootstrap",
+      "gateway"
+    ],
+    "actual_docker_runtime": false
+  },
+  "not_verified": [
+    "actual native Store graphical installation and folder setting retention",
+    "pinned Linux image build and live scanner/collector/ntfy",
+    "Unix socket transport",
+    "automatic restart after actual reboot",
+    "real ZimaClient route",
+    "graphical migration and full live rollback",
+    "native host SSH login journal"
+  ],
+  "live_devices_modified": false,
+  "published": false
+}

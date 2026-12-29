@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-29",
+  "fixture_only": true,
+  "new_tests": {
+    "run": 20,
+    "passed": 20
+  },
+  "full_suite_attempt": {
+    "run": 64,
+    "passed": 63,
+    "environment_blocked": 1,
+    "blocked_test": "test_incidents.Transport.test_private_transport_receipt_and_explicit_reject",
+    "reason": "AF_UNIX socket creation returned PermissionError: [Errno 1] Operation not permitted",
+    "strict_gate": "not passed in this executor"
+  },
+  "docker_image_build": "not run - no Docker daemon",
+  "nginx_clamav_ntfy_runtime": "not run - no Docker daemon or required local binaries",
+  "syntax": "Python and JS passed",
+  "legacy_snapshot": "passed with verified v0.6 review artifact",
+  "browser_receipt": "BROWSER-ACCEPTANCE.json"
+}

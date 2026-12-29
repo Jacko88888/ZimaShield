@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>ZimaShield · ZimaOS</title><link rel="stylesheet" href="review.css">
+<main><header><div class="brand"><svg width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 22 6v6q0 7-10 12Q2 19 2 12V6Z"/><path d="m7 12 3 3 7-7"/></svg>ZimaShield <small>0.5.0</small><h1>Docker access review</h1></div><div class="right"><div id="origin"></div><div id="stamp"></div></div></header>
+<nav id="filters" aria-label="Access filters"></nav>
+<section><div class="switch"><button id="inventory">Containers</button><button id="alerts">Alerts</button><button id="events">Change history</button></div>
+<div id="count" aria-live="polite"></div><input type="search" id="q" placeholder="Search container, port or mount" aria-label="Search"><select id="level" aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Review</option><option>Info</option></select></section>
+<div id="hint"></div><div id="rows"></div>
+<footer><div>Choose a container for details. Priorities flag settings to review.</div><button id="about">How priorities work</button></footer>
+<dialog id="detail" aria-labelledby="title"><button id="close">Close ×</button><h2 id="title"></h2><div id="body"></div></dialog></main>
+<script src="review.js"></script></html>

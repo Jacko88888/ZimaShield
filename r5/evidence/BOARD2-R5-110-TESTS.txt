@@ -1,0 +1,127 @@
+Priority, journal and manual verdict regressions passed
+test_idle_absolute_and_poll_not_activity (test_account.Accounts.test_idle_absolute_and_poll_not_activity) ... ok
+test_login_and_persistence (test_account.Accounts.test_login_and_persistence) ... ok
+test_migrate_existing_owner_short_password_and_paused_root (test_account.Accounts.test_migrate_existing_owner_short_password_and_paused_root) ... ZIMASHIELD_AUTH_FAILURE
+ok
+test_password_change_revokes_all_other_sessions (test_account.Accounts.test_password_change_revokes_all_other_sessions) ... ZIMASHIELD_AUTH_FAILURE
+ZIMASHIELD_AUTH_FAILURE
+ok
+test_protection_preferences_and_required_incoming (test_account.Accounts.test_protection_preferences_and_required_incoming) ... ok
+test_rate_limit_and_recovery_separate (test_account.Accounts.test_rate_limit_and_recovery_separate) ... ZIMASHIELD_AUTH_FAILURE
+ZIMASHIELD_AUTH_FAILURE
+ZIMASHIELD_AUTH_FAILURE
+ZIMASHIELD_AUTH_FAILURE
+ZIMASHIELD_AUTH_FAILURE
+ok
+test_regenerate_code_and_logout_all (test_account.Accounts.test_regenerate_code_and_logout_all) ... ok
+test_setup_consumed_marker_failclosed_after_account_loss (test_account.Accounts.test_setup_consumed_marker_failclosed_after_account_loss) ... ok
+test_setup_csrf_and_unapproved_paths (test_account.Accounts.test_setup_csrf_and_unapproved_paths) ... ok
+test_setup_password_has_no_plaintext_and_cookie_secure (test_account.Accounts.test_setup_password_has_no_plaintext_and_cookie_secure) ... ok
+test_setup_requires_proof_and_no_default_user (test_account.Accounts.test_setup_requires_proof_and_no_default_user) ... ZIMASHIELD_AUTH_FAILURE
+ok
+test_single_use_recovery_revokes_both_hosts (test_account.Accounts.test_single_use_recovery_revokes_both_hosts) ... ZIMASHIELD_AUTH_FAILURE
+ok
+test_unauthenticated_access_and_machine_key (test_account.Accounts.test_unauthenticated_access_and_machine_key) ... ok
+test_verified_first_step_never_registers_owner (test_account.Accounts.test_verified_first_step_never_registers_owner) ... ZIMASHIELD_AUTH_FAILURE
+ok
+test_absence_or_wrong_tag_never_accepts_or_reposts (test_alert_receipts.ReceiptTests.test_absence_or_wrong_tag_never_accepts_or_reposts) ... ok
+test_crash_after_cache_before_outbox_commit (test_alert_receipts.ReceiptTests.test_crash_after_cache_before_outbox_commit) ... ok
+test_legacy_uncertain_without_reference_is_not_falsely_resolved (test_alert_receipts.ReceiptTests.test_legacy_uncertain_without_reference_is_not_falsely_resolved) ... ok
+test_lost_ack_positive_cache_reconciles_no_resend_after_restart (test_alert_receipts.ReceiptTests.test_lost_ack_positive_cache_reconciles_no_resend_after_restart) ... ok
+test_migrated_enrollment_exact_topic_url_and_reject_other_server (test_alert_receipts.ReceiptTests.test_migrated_enrollment_exact_topic_url_and_reject_other_server) ... ok
+test_multiple_receipts_remain_uncertain (test_alert_receipts.ReceiptTests.test_multiple_receipts_remain_uncertain) ... ok
+test_response_and_group_exact (test_alert_receipts.ReceiptTests.test_response_and_group_exact) ... ok
+test_separate_restoration_and_source_identity (test_backup_review.Restore.test_separate_restoration_and_source_identity) ... ok
+test_directory_gap (test_bridge.Worker.test_directory_gap) ... ok
+test_entry_barrier (test_bridge.Worker.test_entry_barrier) ... ok
+test_job (test_bridge.Worker.test_job) ... ok
+test_reject_wrong_source (test_bridge.Worker.test_reject_wrong_source) ... ok
+test_replacement (test_bridge.Worker.test_replacement) ... ok
+test_source (test_bridge.Worker.test_source) ... ok
+test_real_linux_events_raise_report_without_sending_or_altering_files (test_burst_guard.BurstGuard.test_real_linux_events_raise_report_without_sending_or_altering_files) ... ok
+test_active_scan_new_findings_and_completion (test_incidents.Engine.test_active_scan_new_findings_and_completion) ... ok
+test_ambiguous_delivery_and_crash_no_resend (test_incidents.Engine.test_ambiguous_delivery_and_crash_no_resend) ... ok
+test_malware_same_case_across_watcher_and_scans_restarts (test_incidents.Engine.test_malware_same_case_across_watcher_and_scans_restarts) ... ok
+test_missing_detection_detail_not_silent (test_incidents.Engine.test_missing_detection_detail_not_silent) ... ok
+test_no_malware_alert_for_archive_limit_or_routine_scan (test_incidents.Engine.test_no_malware_alert_for_archive_limit_or_routine_scan) ... ok
+test_protection_outage_waits_then_one_recovery (test_incidents.Engine.test_protection_outage_waits_then_one_recovery) ... ok
+test_ransomware_episode_no_duplicate_unknown_is_not_recovery (test_incidents.Engine.test_ransomware_episode_no_duplicate_unknown_is_not_recovery) ... ok
+test_recovery_only_verified_every_reference (test_incidents.Engine.test_recovery_only_verified_every_reference) ... ok
+test_retry_only_before_send_and_other_new_incident_immediate (test_incidents.Engine.test_retry_only_before_send_and_other_new_incident_immediate) ... ok
+test_routine_history_does_not_alert_24h (test_incidents.Engine.test_routine_history_does_not_alert_24h) ... ok
+test_same_poll_groups_distinct_malware (test_incidents.Engine.test_same_poll_groups_distinct_malware) ... ok
+test_source_unavailable_does_not_fake_malware_recovery (test_incidents.Engine.test_source_unavailable_does_not_fake_malware_recovery) ... ok
+test_ssh_and_gateway_critical_no_global_throttle (test_incidents.Engine.test_ssh_and_gateway_critical_no_global_throttle) ... ok
+test_transient_incident_preserved_in_retry_queue (test_incidents.Engine.test_transient_incident_preserved_in_retry_queue) ... ok
+test_gateway_parser_distinguishes_challenge (test_incidents.Transport.test_gateway_parser_distinguishes_challenge) ... ok
+test_private_transport_receipt_and_explicit_reject (test_incidents.Transport.test_private_transport_receipt_and_explicit_reject) ... ok
+test_attach_after_first_request_with_prebound_journal (test_lab_first_setup.FirstSetup.test_attach_after_first_request_with_prebound_journal) ... ok
+test_embedded_brand_bytes_are_exact (test_lab_icon.Icon.test_embedded_brand_bytes_are_exact) ... ok
+test_native_compose_security_shape (test_native.ComposeMigrationTests.test_native_compose_security_shape) ... ok
+test_native_snapshot_migration_preserves_state_and_independent_ntfy (test_native.ComposeMigrationTests.test_native_snapshot_migration_preserves_state_and_independent_ntfy) ... ok
+test_ambiguous_routes_refused (test_native.ListenerTests.test_ambiguous_routes_refused) ... ok
+test_exact_tunnel_opt_in (test_native.ListenerTests.test_exact_tunnel_opt_in) ... ok
+test_fresh_native_rejects_missing_digest_before_tls (test_native.ListenerTests.test_fresh_native_rejects_missing_digest_before_tls) ... ok
+test_gateway_headers_private_ntfy_and_report (test_native.ListenerTests.test_gateway_headers_private_ntfy_and_report) ... ok
+test_incomplete_bootstrap_failclosed (test_native.ListenerTests.test_incomplete_bootstrap_failclosed) ... ok
+test_no_public_wildcard_or_broad_subnet (test_native.ListenerTests.test_no_public_wildcard_or_broad_subnet) ... ok
+test_single_exact_default_route (test_native.ListenerTests.test_single_exact_default_route) ... ok
+test_tls_two_sans_and_no_private_key_in_public (test_native.ListenerTests.test_tls_two_sans_and_no_private_key_in_public) ... ok
+test_docker_source_proof_readonly_and_freshness (test_native.MountTests.test_docker_source_proof_readonly_and_freshness) ... ok
+test_mountinfo_escaped_and_ro (test_native.MountTests.test_mountinfo_escaped_and_ro) ... ok
+test_native_entry_restart_preserves_pins_and_rejects_drift (test_native.MountTests.test_native_entry_restart_preserves_pins_and_rejects_drift) ... ok
+test_real_canonical_dir_with_synthetic_ro_mount_metadata (test_native.MountTests.test_real_canonical_dir_with_synthetic_ro_mount_metadata) ... ok
+test_reboot_device_number_can_change_but_not_filesystem_or_source (test_native.MountTests.test_reboot_device_number_can_change_but_not_filesystem_or_source) ... ok
+test_scope_alias_and_missing_required (test_native.MountTests.test_scope_alias_and_missing_required) ... ok
+test_collector_allowlist_own_project_never_reads_bootstrap_log (test_native.ScheduleCollectorTests.test_collector_allowlist_own_project_never_reads_bootstrap_log) ... ok
+test_native_scheduler_policy_and_timezone (test_native.ScheduleCollectorTests.test_native_scheduler_policy_and_timezone) ... ok
+test_native_scheduler_waits_for_owner_and_unhealthy_mount (test_native.ScheduleCollectorTests.test_native_scheduler_waits_for_owner_and_unhealthy_mount) ... ok
+test_private_ntfy_acl_probe_and_failclosed_marker (test_native.ScheduleCollectorTests.test_private_ntfy_acl_probe_and_failclosed_marker) ... ok
+test_stale_collector_is_not_healthy (test_native.ScheduleCollectorTests.test_stale_collector_is_not_healthy) ... ok
+test_expired_pairing_fails_and_legacy_unchanged (test_pairing_phase2.PairingTests.test_expired_pairing_fails_and_legacy_unchanged) ... ok
+test_lab_definition (test_pairing_phase2.PairingTests.test_lab_definition) ... ok
+test_active_failures_preserved (test_phase4_r5.Phase4R5.test_active_failures_preserved) ... ok
+test_disabled_not_zero (test_phase4_r5.Phase4R5.test_disabled_not_zero) ... ok
+test_duplicate_display_names_disambiguated (test_phase4_r5.Phase4R5.test_duplicate_display_names_disambiguated) ... ok
+test_host_probe_verified_inactive_and_ambiguous (test_phase4_r5.Phase4R5.test_host_probe_verified_inactive_and_ambiguous) ... ok
+test_restore_bare_timestamp_never_enough (test_phase4_r5.Phase4R5.test_restore_bare_timestamp_never_enough) ... ok
+test_restore_tamper_wrong_key_stale_missing_database (test_phase4_r5.Phase4R5.test_restore_tamper_wrong_key_stale_missing_database) ... ok
+test_restore_valid_signed_receipt (test_phase4_r5.Phase4R5.test_restore_valid_signed_receipt) ... ok
+test_sample_no_duplicate_ssh_warning_and_real_incident (test_phase4_r5.Phase4R5.test_sample_no_duplicate_ssh_warning_and_real_incident) ... ok
+test_stale_enabled_unknown_never_inactive (test_phase4_r5.Phase4R5.test_stale_enabled_unknown_never_inactive) ... ok
+test_user_selected_labels_and_generic_fallback (test_phase4_r5.Phase4R5.test_user_selected_labels_and_generic_fallback) ... ok
+test_changed_during_stream_never_clean (test_plan_limits.PlanTests.test_changed_during_stream_never_clean) ... ok
+test_incomplete_archive_not_clean_cached_or_infected (test_plan_limits.PlanTests.test_incomplete_archive_not_clean_cached_or_infected) ... ok
+test_periodic_full_failures_and_cancel (test_plan_limits.PlanTests.test_periodic_full_failures_and_cancel) ... ok
+test_restart_reuse_detection_and_exclusions (test_plan_limits.PlanTests.test_restart_reuse_detection_and_exclusions) ... ok
+test_same_size_same_mtime_edit_and_replacement (test_plan_limits.PlanTests.test_same_size_same_mtime_edit_and_replacement) ... ok
+test_signature_update_unverified_and_midrun (test_plan_limits.PlanTests.test_signature_update_unverified_and_midrun) ... ok
+test_worker_counts_and_bounded_submissions (test_plan_limits.PlanTests.test_worker_counts_and_bounded_submissions) ... ok
+test_changed_during_stream_never_clean (test_scan_plan.PlanTests.test_changed_during_stream_never_clean) ... ok
+test_periodic_full_failures_and_cancel (test_scan_plan.PlanTests.test_periodic_full_failures_and_cancel) ... ok
+test_restart_reuse_detection_and_exclusions (test_scan_plan.PlanTests.test_restart_reuse_detection_and_exclusions) ... ok
+test_same_size_same_mtime_edit_and_replacement (test_scan_plan.PlanTests.test_same_size_same_mtime_edit_and_replacement) ... ok
+test_signature_update_unverified_and_midrun (test_scan_plan.PlanTests.test_signature_update_unverified_and_midrun) ... ok
+test_worker_counts_and_bounded_submissions (test_scan_plan.PlanTests.test_worker_counts_and_bounded_submissions) ... ok
+test_branded_failed_login_counted_no_personal_data (test_schedule_account.ScheduleAccountTests.test_branded_failed_login_counted_no_personal_data) ... ok
+test_configured_slots (test_schedule_account.ScheduleAccountTests.test_configured_slots) ... ok
+test_existing_sha512_160000_rounds (test_schedule_account.ScheduleAccountTests.test_existing_sha512_160000_rounds) ... ok
+test_full_counts_transaction_preserves_legacy_db (test_skip_audit.Auditor.test_full_counts_transaction_preserves_legacy_db) ... ok
+test_reason_order_and_boundaries (test_skip_audit.Auditor.test_reason_order_and_boundaries) ... ok
+test_all_1200_entries_retain_reasons_without_changing_legacy_records (test_skip_ledger.CompleteSkipLedger.test_all_1200_entries_retain_reasons_without_changing_legacy_records) ... ok
+test_mismatch_fails_without_saving_a_record (test_skip_ledger.CompleteSkipLedger.test_mismatch_fails_without_saving_a_record) ... ok
+test_reject_link (test_ssh_feed.SSHFeed.test_reject_link) ... ok
+test_stale_future_malformed_not_recovery (test_ssh_feed.SSHFeed.test_stale_future_malformed_not_recovery) ... ok
+test_zero_requires_observed_complete_window (test_ssh_feed.SSHFeed.test_zero_requires_observed_complete_window) ... ok
+test_complete_stream_bytes (test_stream_integrity.StreamIntegrity.test_complete_stream_bytes) ... ok
+test_scheduled_reader_duplicate_from_byte_zero (test_stream_integrity.StreamIntegrity.test_scheduled_reader_duplicate_from_byte_zero) ... ok
+test_short_stream_rejected (test_stream_integrity.StreamIntegrity.test_short_stream_rejected) ... ok
+test_fresh_prepares_only_owner_hash_no_default_password (test_upgrade.UpgradeTests.test_fresh_prepares_only_owner_hash_no_default_password) ... ok
+test_quiesced_snapshot_stage_preserves_history_quarantine_phone (test_upgrade.UpgradeTests.test_quiesced_snapshot_stage_preserves_history_quarantine_phone) ... ok
+test_unsupported_gateway_fails_closed (test_upgrade.UpgradeTests.test_unsupported_gateway_fails_closed) ... ok
+test_busy_job_defers_io_and_recovers_record (test_worker_integration.EndToEnd.test_busy_job_defers_io_and_recovers_record) ... ok
+
+----------------------------------------------------------------------
+Ran 110 tests in 11.759s
+
+OK

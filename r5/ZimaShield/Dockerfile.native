@@ -1,0 +1,14 @@
+ARG BASE_IMAGE=python@sha256:9358444059ed78e2975ada2c189f1c1a3144a5dab6f35bff8c981afb38946634
+FROM ${BASE_IMAGE}
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/native:/app/dashboard:/app/monitor
+COPY dashboard/requirements.txt /app/requirements.txt
+COPY native/requirements.txt /app/native-requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt -r /app/native-requirements.txt && pip check
+COPY dashboard /app/dashboard
+COPY native /app/native
+COPY monitor /app/monitor
+COPY scheduler /app/legacy-scheduler
+COPY clamd.conf scanner-start.sh /native-src/
+RUN mkdir -p /native-empty
+ENTRYPOINT ["python","-B","/app/native/entry.py"]

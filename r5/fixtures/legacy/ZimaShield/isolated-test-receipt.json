@@ -1,0 +1,55 @@
+{
+  "tests": {
+    "verified_local_base": true,
+    "fresh_image_build": {
+      "passed": true,
+      "exit": 0
+    },
+    "linux_regressions": {
+      "passed": true,
+      "exit": 0,
+      "output": "Priority, journal and manual verdict regressions passed\n............................................\n----------------------------------------------------------------------\nRan 44 tests in 20.416s\n\nOK\n"
+    },
+    "compose_validation": true,
+    "private_ntfy_provisioned": true,
+    "clean_install_pong": true,
+    "eight_dashboard_routes": true,
+    "tls_auth": true,
+    "private_ntfy_publish_subscribe_acl": true,
+    "scan_clean_exclusions_and_size_limit": {
+      "passed": true,
+      "scanned": 1,
+      "skipped": 3
+    },
+    "eicar_detection_only": true,
+    "incremental_receipts": {
+      "passed": true,
+      "records": [
+        [
+          1,
+          "clean",
+          0,
+          1,
+          0,
+          "full"
+        ],
+        [
+          2,
+          "infected",
+          1,
+          1,
+          0,
+          "incremental"
+        ]
+      ]
+    },
+    "incoming_detection_only": true,
+    "restart_history_retained": true,
+    "sqlite_integrity": true
+  },
+  "project_isolated": true,
+  "no_production_ports": true,
+  "success": true,
+  "isolated_containers_stopped": true,
+  "fixture_directory_retained_private": true
+}
