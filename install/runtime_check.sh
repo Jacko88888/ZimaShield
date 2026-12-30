@@ -32,12 +32,18 @@ check_sockets() {
   sudo test -S "$state/app-io/dashboard.sock" && sudo test -S "$state/ntfy-io/ntfy.sock"
 }
 check_sockets
-# Simulate a delayed scanner on the disposable runner only.
+# Docker needs the scanner network namespace before the dashboard can start.
 scanner_id=$(compose ps -q scanner)
 test -n "$scanner_id"
+dashboard_id=$(compose ps -q dashboard)
+test -n "$dashboard_id"
+compose stop dashboard
 compose stop scanner
 test "$(docker inspect -f '{{.State.Status}}' "$scanner_id")" = exited
-compose restart --no-deps dashboard ntfy gateway
+docker start "$scanner_id"
+test "$(docker inspect -f '{{.State.Health.Status}}' "$scanner_id")" = starting
+docker start "$dashboard_id"
+compose restart --no-deps ntfy gateway
 after=$(date +%s)
 for attempt in $(seq 1 40); do
   if check_sockets && sudo test -s "$state/ntfy-health/verified" &&
@@ -50,9 +56,11 @@ for attempt in $(seq 1 40); do
 done
 test "${recovered:-no}" = yes
 test "$before" = "$(sudo sha256sum "$pins")"
-test "$(docker inspect -f '{{.State.Status}}' "$scanner_id")" = exited
-echo "Dashboard and private ntfy recovered while scanner was offline"
-compose start scanner
+test "$(compose ps -q dashboard)" = "$dashboard_id"
+netns() { sudo readlink "/proc/$(docker inspect -f '{{.State.Pid}}' "$1")/ns/net"; }
+scanner_net=$(netns "$scanner_id")
+test -n "$scanner_net"
+test "$(netns "$dashboard_id")" = "$scanner_net"
 test "$(compose ps -q scanner)" = "$scanner_id"
 echo "Service restart passed with both AppData sockets, fresh ntfy checks, HTTPS and unchanged folder identities"
 for attempt in $(seq 1 45); do

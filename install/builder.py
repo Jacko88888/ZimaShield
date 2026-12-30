@@ -44,6 +44,8 @@ def validate_startup(spec):
     services = spec['services']
     if set(services) != DAEMONS | INIT_JOBS:
         raise ValueError('Unexpected service inventory')
+    if services['dashboard'].get('network_mode') != 'service:scanner':
+        raise ValueError('Dashboard must share the scanner network namespace')
     for name, service in services.items():
         expected = 'unless-stopped' if name in DAEMONS else 'on-failure:3'
         if service.get('restart') != expected or 'restart_policy' in service.get('deploy', {}):

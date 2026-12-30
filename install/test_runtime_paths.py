@@ -31,6 +31,10 @@ class RuntimePaths(unittest.TestCase):
         self.public['services']['dashboard']['depends_on']['scanner']['condition'] = 'service_healthy'
         with self.assertRaises(ValueError):
             validate_startup(self.public)
+    def test_dashboard_must_join_scanner_network(self):
+        self.public['services']['dashboard']['network_mode'] = 'bridge'
+        with self.assertRaises(ValueError):
+            validate_startup(self.public)
     def test_dependency_cycle(self):
         self.public['services']['scanner']['depends_on']['dashboard'] = {'condition':'service_started'}
         with self.assertRaises(ValueError):

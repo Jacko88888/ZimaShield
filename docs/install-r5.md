@@ -76,6 +76,7 @@ For a fresh R5.1 Custom App install, let ZimaOS finish starting before using the
 If something stays offline, use these checks before changing the installation.
 
 - **Many tiles missing** — check ZimaOS App Management, Docker and the disk holding Docker data first. Record the boot journal before another reboot. Avoid starting every stopped container or changing restart policies globally.
+- **Dashboard fails to join the scanner network** — the dashboard shares the scanner container’s network. Start the existing scanner container first, then start the dashboard once the scanner container is running. ClamAV may still be loading signatures. If you use the ZimaOS tile, restart the ZimaShield app as a group after checking storage. Avoid publishing port 3310.
 - **Dashboard online, scanner unavailable** — inspect the scanner status and logs. Treat scan coverage as incomplete until ClamAV is healthy and queued work has cleared.
 - **Folder verification failed** — confirm the original disk is mounted at its approved path. Do not create an empty replacement directory or reset the saved folder identities.
 
