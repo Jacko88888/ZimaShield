@@ -1,5 +1,18 @@
 # R5 review and test results
 
+## ZimaOS 1.8.1 compatibility and service restart
+
+The [fresh installation and restart test](https://github.com/Jacko88888/ZimaShield/actions/runs/52659072480) passed on a disposable Ubuntu Docker runner with the public R5.1 image. For a new installation, use the [current helper and storage checklist](install-r5.md). Existing R5.1 installs with the correct mappings can keep their configuration. The image digest is unchanged.
+
+A legacy installation kept live Unix sockets inside the host's `/etc` tree. ZimaOS 1.8.1 stopped during configuration preparation when it encountered one. The public helper already used separate AppData directories. The updated helper rejects direct boot and overlay folder selections and checks socket paths and access before generating Compose.
+
+- Chrome generated both two-folder and seven-folder configurations. The tests checked the socket writers and readers, read-only scan mounts and anonymous image downloads.
+- The two-folder stack started with both socket files under AppData. After restarting the dashboard, gateway and ntfy, the HTTPS owner page responded again, private ntfy permissions passed a fresh check and the saved folder identities were unchanged.
+- The scanner recovered from a simulated unavailable endpoint, rejected incomplete reads and detected the harmless EICAR test fixture.
+- Separate mount tests simulated a device number change while retaining the approved filesystem and source. They rejected changes to the filesystem identity or host source. Never clear the saved identities to force a start.
+
+This tests container restarts. A physical ZimaOS 1.8.1 reboot, native graphical import and update, storage aliases on each device and delivery to a physical phone still need independent verification.
+
 ## R5.1 startup fix
 
 The [R5.1 build](https://github.com/Jacko88888/ZimaShield/actions/runs/52643787898) verified 186 manifest entries and passed 120 Python tests without skips plus six dashboard assertions. This supersedes the environment limitations in the [pre-build review](../r5/docs/READINESS-REVIEW.md). The [installer](install-r5.md) pins `ghcr.io/jacko88888/zimashield-r5@sha256:12531ed9856e9376a0e0c46c8b7fd140a7ad30da89457d02d6b646ef31735d25` (tag `0.7.0-r5.1`).
