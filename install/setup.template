@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:830px;padding:32px 18px;background:#0c111b;color:#eaf2fd;font:16px/1.5 system-ui}header{display:flex;gap:12px;align-items:center;font-size:21px;font-weight:750}img{width:46px}small{color:#83e3ce;letter-spacing:.09em;font-size:12px}h1,h2{line-height:1.18}h2{font-size:20px;margin-top:0}p,li{color:#bbcbdf}section{margin:18px 0;background:#151f2d;padding:clamp(16px,4vw,30px);border:1px solid #304257;border-radius:18px}label{display:block;font-weight:600;margin:15px 0 5px}input,button,textarea{font:inherit;border-radius:9px;padding:12px;border:1px solid #44607b;background:#091320;color:inherit;max-width:100%}input,textarea{width:100%}button{background:#88ead1;color:#0c2728;font-weight:700;cursor:pointer;margin:8px 0}button+button{margin-left:6px;background:#203249;color:white}summary{cursor:pointer;color:#8ae4d5;margin:20px 0}code{overflow-wrap:anywhere;color:#a3edda}#error{color:#ffd495}ol{padding-left:22px}li{margin-bottom:12px}textarea{font:13px monospace;resize:vertical}input[type=checkbox]{width:auto}button:disabled{opacity:.6}input:focus,button:focus{outline:2px solid #8ae4d5}
 </style></head><body>
-<header><img alt="" id="icon">ZimaShield <small>R5 · AMD64</small></header>
+<header><img alt="" id="icon">ZimaShield <small>R5.1 · AMD64</small></header>
 <h1>Prepare your ZimaOS install</h1>
 <p>For a fresh test device only. This page runs offline. It prepares a Docker Compose file for ZimaOS and keeps your private setup code in this tab.</p>
 <noscript>Open this file locally with JavaScript enabled.</noscript>

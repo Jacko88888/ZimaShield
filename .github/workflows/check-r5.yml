@@ -18,13 +18,13 @@ jobs:
         run: |
           set -eu
           export DOCKER_CONFIG="$(mktemp -d)"
-          IMAGE=ghcr.io/jacko88888/zimashield-r5@sha256:1d6ce834a5c00f57bacf305599cb467e658ee637cb4f7418467d89f3544fd888
+          IMAGE=ghcr.io/jacko88888/zimashield-r5@sha256:12531ed9856e9376a0e0c46c8b7fd140a7ad30da89457d02d6b646ef31735d25
           docker pull --platform linux/amd64 "$IMAGE"
           docker run --rm --network none --entrypoint python "$IMAGE" -B -c 'import bootstrap, entry, account, scheduler, native_monitor'
       - name: Test the offline installer in Chrome
         run: |
           set -eu
-          python3 install/builder.py sha256:1d6ce834a5c00f57bacf305599cb467e658ee637cb4f7418467d89f3544fd888
+          python3 install/builder.py sha256:12531ed9856e9376a0e0c46c8b7fd140a7ad30da89457d02d6b646ef31735d25
           git diff --exit-code --stat -- install/ZimaShield-Setup.html
           python3 -m venv "$RUNNER_TEMP/testenv"
           "$RUNNER_TEMP/testenv/bin/pip" install playwright==1.51.0

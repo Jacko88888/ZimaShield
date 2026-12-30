@@ -24,7 +24,7 @@ with urllib.request.urlopen("https://192.168.55.10:8099/account/setup",context=c
     assert r.status==200 and b"Owner setup code" in r.read()
 print("Verified private HTTPS owner setup")'
 for attempt in $(seq 1 45); do
-  if [ "$(docker inspect --format '{{.State.Health.Status}}' "$(compose ps -q scanner)")" = healthy ]; then echo 'Scanner healthy'; exit 0; fi
+  if [ "$(docker inspect --format '{{.State.Health.Status}}' "$(compose ps -q scanner)")" = healthy ]; then echo 'Scanner healthy'; docker run --rm -i --network "container:$(compose ps -q scanner)" --entrypoint python "$img" -B - < install/scanner_check.py; exit 0; fi
   sleep 4
 done
 echo "Scanner health not confirmed"

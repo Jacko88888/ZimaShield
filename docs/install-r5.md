@@ -1,4 +1,4 @@
-# Install ZimaShield R5 on a ZimaOS test device
+# Install ZimaShield R5.1 on a ZimaOS test device
 
 **Community beta for amd64.** Use a fresh test device and sample files. This is a ZimaOS Custom App import. It has no local build step, GitHub sign-in or registry token. Leave existing installations and production storage alone.
 
@@ -36,4 +36,4 @@ For feedback, include ZimaOS version, CPU architecture, step and a redacted erro
 
 ## Verify the download
 
-The offline setup file for this build has SHA-256 `a6e24ebae09e08b056abf68cbcea367ad2d69bb5419ca1d02a230b73e8ebafc1`. It creates a different private pairing code for every installation. The Compose file uses the [tested R5 manifest](r5-review.md) by digest so future tag changes cannot silently change the image. Do not use this fresh-install wizard to update existing state.
+The offline setup file for this build has SHA-256 `9f2a325640d731fc5ba7bb9158136a6a59094f82c457b1df7ab942c28dceec14`. It creates a different private pairing code for every installation. The Compose file uses the [tested R5 manifest](r5-review.md) by digest so future tag changes cannot silently change the image. Do not use this fresh-install wizard to update existing state.
