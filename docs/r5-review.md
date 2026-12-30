@@ -1,5 +1,13 @@
 # R5 review and test results
 
+## R5.1 startup and recovery
+
+[GitHub Actions run 52691473898](https://github.com/Jacko88888/ZimaShield/actions/runs/52691473898) passed 17 installer and storage tests, Chrome export with two and seven folders, Compose validation and anonymous downloads of all four images. The installer and pinned image are unchanged.
+
+The [initial outage test](https://github.com/Jacko88888/ZimaShield/actions/runs/52691174386) confirmed that Docker cannot start the dashboard while its scanner container is stopped. They share a network namespace. The builder now checks that relationship, startup dependencies and restart policies. The successful test explicitly started the scanner first, then started the dashboard during scanner warmup. It verified the shared network, trusted HTTPS setup page, fresh ntfy permission checks, unchanged folder identities, queue recovery and ClamAV detection of the EICAR test file.
+
+This was an ordered restart on a disposable Docker runner. Automatic recovery after a physical ZimaOS reboot and phone delivery still need testing on the public build. See the [reboot checklist](install-r5.md#after-a-zimaos-restart).
+
 ## R5.1 installer validation
 
 The [public download and restart run](https://github.com/Jacko88888/ZimaShield/actions/runs/52666574241) passed all 11 new socket and storage checks. The builder now validates both Compose templates before writing the helper. It rejects missing services, unexpected socket writers, duplicate or nested mounts and ambiguous paths. The generated HTML stayed byte-for-byte identical and the image digest stayed the same. Existing R5.1 testers can keep their current setup.
