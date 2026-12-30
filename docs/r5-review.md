@@ -1,5 +1,11 @@
 # R5 review and test results
 
+## R5.1 installer validation
+
+The [public download and restart run](https://github.com/Jacko88888/ZimaShield/actions/runs/52666574241) passed all 11 new socket and storage checks. The builder now validates both Compose templates before writing the helper. It rejects missing services, unexpected socket writers, duplicate or nested mounts and ambiguous paths. The generated HTML stayed byte-for-byte identical and the image digest stayed the same. Existing R5.1 testers can keep their current setup.
+
+Chrome produced two-folder and seven-folder configurations. Both passed Compose validation. All four images downloaded anonymously. The isolated Docker test verified HTTPS before and after service restart, fresh private ntfy permission checks, unchanged folder identities and ClamAV test detection. See the [storage guide](install-r5.md#optional-administrator-checks) for checks on a physical device.
+
 ## ZimaOS 1.8.1 compatibility and service restart
 
 The [fresh installation and restart test](https://github.com/Jacko88888/ZimaShield/actions/runs/52659072480) passed on a disposable Ubuntu Docker runner with the public R5.1 image. For a new installation, use the [current helper and storage checklist](install-r5.md). Existing R5.1 installs with the correct mappings can keep their configuration. The image digest is unchanged.
