@@ -13,7 +13,7 @@
 <section><h2>1 &nbsp; Your ZimaOS device</h2>
 <label for="ip">Private IPv4 address of your ZimaOS device</label><input id="ip" required placeholder="Example: 192.168.50.25" inputmode="decimal">
 <p>Use the LAN address without a port. Connect from the same local subnet. Port 8099 must be free.</p>
-<h2>2 &nbsp; Choose test folders</h2><p>Use full, existing paths on the server. Choose separate folders containing sample files. Their contents will be available to the scanner read-only.</p>
+<h2>2 &nbsp; Choose test folders</h2><p>Use full, existing paths on the server. Choose separate folders containing sample files. Their contents will be available to the scanner read-only. Keep system folders and application data outside the scan selection.</p>
 <label for="downloads">Downloads</label><input id="downloads" required placeholder="/DATA/Test/Downloads">
 <label for="incoming">Incoming files</label><input id="incoming" required placeholder="/DATA/Test/Incoming">
 <details><summary>Optional nightly and weekly folders</summary>
@@ -26,7 +26,7 @@
 <p>Keep this tab open. Reloading loses your pairing code. The installation file contains your local paths and a digest, so keep it private.</p>
 <button id="download">Download Compose file</button><button id="copy">Copy Compose</button>
 <details><summary>Inspect Compose or copy manually</summary><textarea id="output" rows="8" readonly></textarea></details>
-<ol><li>Open ZimaOS → Apps → Install Custom App → Import → Docker Compose. Paste or import the generated file. Check all folder mappings remain read-only and install. Allow time for image and antivirus signature downloads.</li>
+<ol><li>Open ZimaOS → Apps → Install Custom App → Import → Docker Compose. Paste or import the generated file. Check scan folders are read-only. Keep app-io and ntfy-io under /DATA/AppData/zimashield-r5. Never map them to /etc or /mnt/overlay. Then install. Allow time for image and antivirus signature downloads.</li>
 <li>Verify the public certificate <code>/DATA/AppData/zimashield-r5/public/ZimaShield-LAN-CA.crt</code> against the SHA-256 fingerprint in the authenticated bootstrap service logs before trusting it in your test browser. Stop on a mismatch or a browser warning. Never copy the CA private key.</li>
 <li>Open <code id="url"></code> in that browser. Enter the owner code below within two hours of the first start. Save the separate recovery code when prompted.</li></ol>
 <label for="claim">Private one-time owner code</label><input id="claim" readonly type="password" autocomplete="off">
@@ -49,6 +49,7 @@ function prepare(ip,paths){
  const seen=[];
  for(const key of slots){
   const raw=paths[key];if(!raw&&!['downloads','incoming'].includes(key))continue;
+  if(/^\/mnt\/(overlay|boot)(\/|$)/i.test(raw))throw Error('Choose a data folder outside the ZimaOS overlay and boot partitions.');
   const parts=raw.split('/').slice(1);
   if(!/^\/(DATA|media|mnt)\//.test(raw)||parts.length<3||/[\x00-\x1f\\$]/.test(raw)||parts.some(p=>!p||p.trim()!==p||p.startsWith('.')||/^(appdata|docker|docker-root|overlay2|containerd|volumes|system|etc|proc|sys|dev|quarantine|backups?|db|databases?|vms?|snapshots?)$/i.test(p)))throw Error('Check the path for '+el(key).labels[0].textContent+'. Use an existing data subfolder such as /DATA/Test/Downloads.');
   const name=raw.toLowerCase()+'/';
@@ -62,6 +63,17 @@ function prepare(ip,paths){
   const path=paths[m.target.split('/').pop()];if(!path)return false;
   m.source=path;m.read_only=true;m.bind.create_host_path=false;return true;
  });
+ for(const [service,options] of Object.entries(s)){
+  for(const m of options.volumes){
+   if(/^\/(etc|mnt\/(overlay|boot))(\/|$)/i.test(m.source))throw Error('System mount detected. Stop and download a fresh setup file.');
+   if(m.target==='/s'||m.target==='/n'){
+    const app=m.target==='/s';
+    const path='/DATA/AppData/zimashield-r5/'+(app?'app-io':'ntfy-io');
+    const writer=app?service==='dashboard':['ntfy-init','ntfy'].includes(service);
+    if(m.type!=='bind'||m.source!==path||Boolean(m.read_only)===writer)throw Error('Unexpected socket mapping. Stop and check the installer.');
+   }
+  }
+ }
  return cfg;
 }
 el('setup').onsubmit=async e=>{

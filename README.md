@@ -14,6 +14,8 @@ For a fresh install, download the current helper again. Previously downloaded co
 
 **[Download ZimaShield Setup](https://github.com/Jacko88888/ZimaShield/raw/refs/heads/main/install/ZimaShield-Setup.html)** · [Step-by-step installation](docs/install-r5.md) · [Android ntfy setup](r5/docs/ANDROID-NTFY.md)
 
+For ZimaOS 1.8.1, [check the socket mappings](docs/install-r5.md#zimaos-181-storage-check) before confirming the import. Keep both socket folders in AppData. Using host `/etc` for runtime sockets can block startup on an OS upgrade.
+
 1. Open the downloaded HTML file locally. Enter your ZimaOS LAN IP and the full paths to two separate test folders. The helper runs offline.
 2. Choose **Prepare installation file** and keep the tab open. Use **Copy Compose** to import into ZimaOS **Install Custom App → Import → Docker Compose**. The four images download automatically, including the [public R5.1 image](https://github.com/Jacko88888/ZimaShield/actions/runs/52644011116). No local build, GitHub account or registry token is needed.
 3. Verify the private certificate as described in the [guide](docs/install-r5.md). Open ZimaShield and enter your one-time owner code. Save your separate recovery code.

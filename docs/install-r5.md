@@ -2,6 +2,14 @@
 
 **Community beta for amd64.** Use a fresh test device and sample files. This is a ZimaOS Custom App import. It has no local build step, GitHub sign-in or registry token. Leave existing installations and production storage alone.
 
+## ZimaOS 1.8.1 storage check
+
+Use the fresh installer below. In the ZimaOS import preview, check that the host sources for `/s` and `/n` are respectively `/DATA/AppData/zimashield-r5/app-io` and `/DATA/AppData/zimashield-r5/ntfy-io`. Keep the generated access permissions. The gateway reads both sockets. Only the dashboard writes to `/s`, and only ntfy and its initialisation service write to `/n`.
+
+Stop if AppData redirects into host `/etc` or `/mnt/overlay`, or if the importer changes those mappings. The offline helper cannot inspect host links or verify the imported result. The **container** path `/etc/ntfy` is expected for read-only configuration. It is separate from the host socket directories.
+
+A legacy deployment with sockets under host `/etc` blocked ZimaOS 1.8.1 during startup. Leave any existing installation intact and plan a separate migration. Do not delete live sockets or reset stored folder identities.
+
 ## 1. Prepare the file on your computer
 
 1. [Download ZimaShield Setup](https://github.com/Jacko88888/ZimaShield/raw/refs/heads/main/install/ZimaShield-Setup.html). If the browser shows text, use [Download ZIP](https://github.com/Jacko88888/ZimaShield/archive/refs/heads/main.zip), extract it and open `install/ZimaShield-Setup.html` in a browser.
@@ -36,4 +44,4 @@ For feedback, include ZimaOS version, CPU architecture, step and a redacted erro
 
 ## Verify the download
 
-The offline setup file for this build has SHA-256 `9f2a325640d731fc5ba7bb9158136a6a59094f82c457b1df7ab942c28dceec14`. It creates a different private pairing code for every installation. The Compose file uses the [tested R5 manifest](r5-review.md) by digest so future tag changes cannot silently change the image. Do not use this fresh-install wizard to update existing state.
+The offline setup file for this build has SHA-256 `c7d14a976abf8911b9edd6a2f3d8da849d8755412d97d9762150f790be3d27ee`. It creates a different private pairing code for every installation. The Compose file uses the [tested R5 manifest](r5-review.md) by digest so future tag changes cannot silently change the image. Do not use this fresh-install wizard to update existing state.
