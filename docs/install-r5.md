@@ -68,3 +68,17 @@ Compare each service’s actual Docker mounts with the table. If they differ, st
 If startup reports a protected folder change, check the original drive, mount location and read-only permissions. The dashboard checks the filesystem identity, folder inode, mount root and Docker source. Restore the approved storage before retrying. Keep the saved identities, accounts, certificates and scan history intact.
 
 See the [verification report](r5-review.md) for the scope of automated testing and the remaining native ZimaOS checks.
+
+## After a ZimaOS restart
+
+For a fresh R5.1 Custom App install, let ZimaOS finish starting before using the tile. Check that other apps are visible, open ZimaShield over trusted HTTPS and sign in. Confirm the scanner becomes healthy and the next scheduled scan appears with a new timestamp. If you use private alerts, confirm delivery on your phone. Previous scan history alone does not establish current protection.
+
+If something stays offline, use these checks before changing the installation.
+
+- **Many tiles missing** — check ZimaOS App Management, Docker and the disk holding Docker data first. Record the boot journal before another reboot. Avoid starting every stopped container or changing restart policies globally.
+- **Dashboard online, scanner unavailable** — inspect the scanner status and logs. Treat scan coverage as incomplete until ClamAV is healthy and queued work has cleared.
+- **Folder verification failed** — confirm the original disk is mounted at its approved path. Do not create an empty replacement directory or reset the saved folder identities.
+
+The current helper sets `unless-stopped` for scanner, dashboard, gateway, ntfy, scheduler, docker-collector and monitor. Bootstrap and ntfy-init use `on-failure:3` and normally exit successfully. Compare the actual imported settings with the generated Compose file. Report any changes introduced during import or reboot.
+
+R5.1 uses Compose and adds no host MCP shutdown guard or systemd startup service. Do not copy host startup scripts from older installations. A physical ZimaOS reboot of the public build still needs independent verification.

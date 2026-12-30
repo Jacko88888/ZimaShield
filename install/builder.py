@@ -37,9 +37,32 @@ def validate_runtime_ipc(spec,base):
                 seen[expected].add(service)
     for target,(_,roles) in IPC.items():
         if seen[target]!=set(roles):raise ValueError('Missing Unix socket mount participants: '+target)
+DAEMONS = {'scanner', 'dashboard', 'gateway', 'ntfy', 'scheduler', 'docker-collector', 'monitor'}
+INIT_JOBS = {'bootstrap', 'ntfy-init'}
+
+def validate_startup(spec):
+    services = spec['services']
+    if set(services) != DAEMONS | INIT_JOBS:
+        raise ValueError('Unexpected service inventory')
+    for name, service in services.items():
+        expected = 'unless-stopped' if name in DAEMONS else 'on-failure:3'
+        if service.get('restart') != expected or 'restart_policy' in service.get('deploy', {}):
+            raise ValueError('Unexpected restart policy for ' + name)
+        # Pin the reviewed dependency graph. Only setup jobs gate on completion.
+        deps = {}
+        if name in {'scanner', 'dashboard', 'gateway', 'ntfy-init'}:
+            deps['bootstrap'] = {'condition': 'service_completed_successfully'}
+        if name == 'ntfy':
+            deps['ntfy-init'] = {'condition': 'service_completed_successfully'}
+        if name == 'dashboard':
+            deps['scanner'] = {'condition': 'service_started'}
+        if service.get('depends_on', {}) != deps:
+            raise ValueError('Unexpected startup dependency for ' + name)
+
 def generate(digest):
     if not re.fullmatch('sha256:[0-9a-f]{64}',digest): raise ValueError('Expected R5 manifest digest')
     spec=json.loads((APP/'docker-compose.yml').read_text())
+    validate_startup(spec)
     validate_runtime_ipc(spec,NATIVE_BASE)
     services=spec['services']
     spec['name']='zimashield-r5'
@@ -50,6 +73,7 @@ def generate(digest):
         for m in svc['volumes']:
             if m['source'].startswith('/DATA/AppData/'):
                 m['source']='/DATA/AppData/zimashield-r5/'+m['source'].split('}/',1)[1]
+    validate_startup(spec)
     validate_runtime_ipc(spec,PUBLIC_BASE)
     services['docker-collector']['environment']={'ZIMASHIELD_LAB_PROJECT_ONLY':'1'}
     meta=spec['x-casaos']

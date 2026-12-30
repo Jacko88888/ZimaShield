@@ -32,6 +32,11 @@ check_sockets() {
   sudo test -S "$state/app-io/dashboard.sock" && sudo test -S "$state/ntfy-io/ntfy.sock"
 }
 check_sockets
+# Simulate a delayed scanner on the disposable runner only.
+scanner_id=$(compose ps -q scanner)
+test -n "$scanner_id"
+compose stop scanner
+test "$(docker inspect -f '{{.State.Status}}' "$scanner_id")" = exited
 compose restart --no-deps dashboard ntfy gateway
 after=$(date +%s)
 for attempt in $(seq 1 40); do
@@ -45,6 +50,10 @@ for attempt in $(seq 1 40); do
 done
 test "${recovered:-no}" = yes
 test "$before" = "$(sudo sha256sum "$pins")"
+test "$(docker inspect -f '{{.State.Status}}' "$scanner_id")" = exited
+echo "Dashboard and private ntfy recovered while scanner was offline"
+compose start scanner
+test "$(compose ps -q scanner)" = "$scanner_id"
 echo "Service restart passed with both AppData sockets, fresh ntfy checks, HTTPS and unchanged folder identities"
 for attempt in $(seq 1 45); do
   if [ "$(docker inspect --format '{{.State.Health.Status}}' "$(compose ps -q scanner)")" = healthy ]; then echo 'Scanner healthy'; docker run --rm -i --network "container:$(compose ps -q scanner)" --entrypoint python "$img" -B - < install/scanner_check.py; exit 0; fi

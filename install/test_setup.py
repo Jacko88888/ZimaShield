@@ -1,3 +1,4 @@
+from builder import validate_startup
 from playwright.sync_api import sync_playwright
 import json, hashlib, pathlib
 with sync_playwright() as pw:
@@ -21,6 +22,7 @@ with sync_playwright() as pw:
   content=pathlib.Path(event.value.path()).read_text()
   assert len(secret)==43 and secret not in content and 'lab-r5' not in content and '${AppID' not in content
   data=json.loads(content);s=data['services']
+  validate_startup(data)
   assert len(s)==9 and all('@sha256:' in v['image'] and 'build' not in v and 'ports' not in v for v in s.values())
   for target,folder,writers,readers in [
       ('/s','app-io',{'dashboard'},{'gateway','monitor','scheduler'}),

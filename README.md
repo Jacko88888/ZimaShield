@@ -26,6 +26,8 @@ If your browser shows the file as text, [download the ZIP](https://github.com/Ja
 
 ![ZimaShield first-time setup showing owner verification](r5/screenshots/01-welcome-owner.png)
 
+[Check automatic startup after a restart](docs/install-r5.md#after-a-zimaos-restart) · Includes expected service states and troubleshooting for missing tiles or delayed scanning.
+
 ## Try the offline demo
 
 1. [Download the repository ZIP](https://github.com/Jacko88888/ZimaShield/archive/refs/heads/main.zip) and extract it.

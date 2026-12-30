@@ -1,7 +1,7 @@
 """Guard public Compose IPC directory mappings; no host or device access."""
 import copy,json,os,re,sys,tempfile,types,unittest
 from pathlib import Path
-from builder import APP,HERE,IPC,NATIVE_BASE,PUBLIC_BASE,validate_runtime_ipc
+from builder import APP,HERE,IPC,NATIVE_BASE,PUBLIC_BASE,validate_runtime_ipc,validate_startup
 sys.path.insert(0,str(APP.parents[1]/'native'))
 import scope
 
@@ -10,6 +10,31 @@ class RuntimePaths(unittest.TestCase):
         self.native=json.loads((APP/'docker-compose.yml').read_text())
         html=(HERE/'ZimaShield-Setup.html').read_text()
         self.public=json.loads(re.search(r'^const spec=(.+);$',html,re.MULTILINE).group(1))
+    def test_startup_templates(self):
+        for spec in (self.native, self.public):
+            validate_startup(spec)
+    def test_restart_policy_drift(self):
+        for name, service in self.public['services'].items():
+            with self.subTest(name=name):
+                prior = service.pop('restart')
+                for replacement in (None, 'no', 'always'):
+                    if replacement:
+                        service['restart'] = replacement
+                    with self.assertRaises(ValueError):
+                        validate_startup(self.public)
+                service['restart'] = prior
+    def test_deploy_override(self):
+        self.public['services']['scanner']['deploy'] = {'restart_policy': {'condition':'none'}}
+        with self.assertRaises(ValueError):
+            validate_startup(self.public)
+    def test_slow_scanner_cannot_gate_dashboard_on_health(self):
+        self.public['services']['dashboard']['depends_on']['scanner']['condition'] = 'service_healthy'
+        with self.assertRaises(ValueError):
+            validate_startup(self.public)
+    def test_dependency_cycle(self):
+        self.public['services']['scanner']['depends_on']['dashboard'] = {'condition':'service_started'}
+        with self.assertRaises(ValueError):
+            validate_startup(self.public)
     def mount(self,spec,service,target):
         return next(m for m in spec['services'][service]['volumes'] if m['target']==target)
     def test_original_and_public_compose_ipc_match_exactly(self):
