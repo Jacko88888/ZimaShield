@@ -9,7 +9,10 @@ def reason(st,maximum):
     return ''
 def fingerprint(st):
     return st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns
-def checked(rootfd,parts,exclude,maximum,scan,stable_detection=None):
+def clean_identity(st):
+    return (st.st_dev,st.st_ino,st.st_mode,st.st_nlink,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+
+def checked(rootfd,parts,exclude,maximum,scan,stable_detection=None,stable_clean=None):
     if not parts or any(not p or '/' in p or p in ('.','..') or exclude(p) for p in parts):
         return 'skip','Excluded by policy'
     with contextlib.ExitStack() as stack:
@@ -33,8 +36,19 @@ def checked(rootfd,parts,exclude,maximum,scan,stable_detection=None):
                 return 'detection',result
             if fingerprint(os.fstat(src.fileno()))!=fingerprint(st):return 'retry','Changed during scan'
             if result!='stream: OK':return 'error','Invalid scanner response'
+            # Re-open the actual path through pinned directory FDs. A stable open
+            # descriptor alone is insufficient if a path was replaced or moved.
+            current=rootfd
+            try:
+                for i,p in enumerate(parts):
+                    flags=os.O_NOFOLLOW|(os.O_PATH if i==len(parts)-1 else os.O_DIRECTORY)
+                    current=os.open(p,flags,dir_fd=current);stack.callback(os.close,current)
+                    if mount(current)!=mount(rootfd):return 'retry','Path mount changed during scan'
+                if clean_identity(os.fstat(current))!=clean_identity(st):return 'retry','Path changed during scan'
+            except OSError:return 'retry','Path unavailable after scan'
+            if stable_clean is not None:stable_clean(clean_identity(st))
             return 'clean',''
-def service(watcher,roots,exclude,maximum,scan,record,limit=4,dedup=False):
+def service(watcher,roots,exclude,maximum,scan,record,limit=4,dedup=False,ready=None):
     """Single-threaded between deep files and when idle. record must commit before dequeue."""
     watcher.poll()
     if watcher.gap:return
@@ -44,20 +58,22 @@ def service(watcher,roots,exclude,maximum,scan,record,limit=4,dedup=False):
     incoming,other=deque(),deque()
     for k,t in watcher.pending.items():
         if t<=cutoff:(incoming if k[0]=='incoming' else other).append(k)
-    ready=[]
+    selected=[]
     streak=getattr(watcher,'incoming_streak',0)
-    while len(ready)<limit and (incoming or other):
+    while len(selected)<limit and (incoming or other):
         if incoming and (not other or streak<3):
-            ready.append(incoming.popleft()); streak=min(streak+1,3)
+            selected.append(incoming.popleft()); streak=min(streak+1,3)
         else:
-            ready.append(other.popleft()); streak=0
+            selected.append(other.popleft()); streak=0
+    if not selected: return
+    if ready is not None and not ready():return False
     watcher.incoming_streak=streak
-    for key in ready:
+    for key in selected:
         label,parts=key
         evidence=[]
-        try:kind,detail=checked(roots[label],parts,exclude,maximum,scan,evidence.append if dedup else None)
-        except Exception:kind,detail='error','File access or scanner failed'
-        if evidence and kind=='detection':record(label,parts,kind,detail,file_identity=evidence[0])
+        try:kind,detail=checked(roots[label],parts,exclude,maximum,scan,evidence.append if dedup else None,evidence.append if dedup else None)
+        except Exception as exc:kind,detail='error','File access or scanner failed ('+type(exc).__name__+')'
+        if evidence and kind in ('clean','detection'):record(label,parts,kind,detail,file_identity=evidence[0])
         else:record(label,parts,kind,detail)
         del watcher.pending[key]
         if not hasattr(watcher,'attempts'):watcher.attempts={}
@@ -68,6 +84,7 @@ def service(watcher,roots,exclude,maximum,scan,record,limit=4,dedup=False):
                 watcher.pending[key]=time.monotonic()+2**attempt
             else:watcher.attempts.pop(key,None)
         else:watcher.attempts.pop(key,None)
+    return True
 def restore_compare(original,restored):
     """Compare two authorised, individually selected regular file descriptors."""
     import hashlib

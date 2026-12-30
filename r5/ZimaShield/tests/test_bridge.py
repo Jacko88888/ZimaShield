@@ -18,6 +18,7 @@ class Worker(unittest.TestCase):
             return a
         self.w=Bridge(b,{k:str(p/k) for k in ('downloads','incoming')},lambda n:n.endswith('.tmp'),200,p/'counts',connect)
         self.addCleanup(self.w.close)
+        self.w.worker.ready=lambda:True  # Existing stream-only protocol fixture
     def tick(self,job=None):
         self.w.next_slice=0;self.w.next_feed=0;self.w.slice(job)
     def test_job(self):

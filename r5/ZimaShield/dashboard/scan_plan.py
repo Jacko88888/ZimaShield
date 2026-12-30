@@ -92,6 +92,9 @@ def scheduled(backend,job,items,workers,cache_dir,engine_epoch):
             ledger=None
     last=ledger.previous_full(group) if ledger else 0
     full=bool(getattr(job,'force_full',False)) or not epoch or not ledger or not 0<=now-last<WEEK
+    reviewer=getattr(backend,'_shield',None)
+    review_candidates=reviewer.review_candidates() if reviewer is not None and hasattr(reviewer,'review_candidates') else {}
+    verified={}
     reused=[];stats=dict(mode='full' if full else 'incremental',cache_hits=0,streams=0,epoch_changes=0);job.scan_plan=stats
     def task(item,use_cache,stamp):
         path,size=item
@@ -102,7 +105,7 @@ def scheduled(backend,job,items,workers,cache_dir,engine_epoch):
                     if fingerprint(f)!=current:return False
                     with backend._scheduled_open(job,path,size) as reopened:
                         return fingerprint(reopened)==current
-                if use_cache and ledger.hit(group,path,current,stamp,now) and stable(): return ('cached','',None)
+                if use_cache and path not in review_candidates and ledger.hit(group,path,current,stamp,now) and stable(): return ('cached','',None)
                 # The installed INSTREAM helper closes its reader; retain the original for identity checks.
                 with os.fdopen(os.dup(f.fileno()),'rb',buffering=0) as scan_reader:
                     scan_reader.seek(0)
@@ -111,7 +114,7 @@ def scheduled(backend,job,items,workers,cache_dir,engine_epoch):
                 if result.endswith(' FOUND'):return ('found',result.split(':',1)[-1].rsplit(' FOUND',1)[0].strip(),None)
                 if result!='stream: OK':return ('error',result or 'Scanner returned no verdict',None)
                 if not stable():return ('error','File changed during scan; clean result not accepted',None)
-                return ('clean','',current if stamp else None)
+                return ('clean','',current)
         except (OSError,sqlite3.Error) as e:return ('error',str(e),None)
     def candidates():
         for path,size in items:
@@ -133,7 +136,8 @@ def scheduled(backend,job,items,workers,cache_dir,engine_epoch):
                 elif kind=='error':
                     job.errors+=1;backend.record_limited(job.error_details,{'file':str(path),'error':detail})
                 elif identity is not None:
-                    ledger.store(group,path,identity,stamp,now)
+                    if ledger is not None and stamp:ledger.store(group,path,identity,stamp,now)
+                    if path in review_candidates:verified[path]=(size,identity)
         pass_files(candidates(),not full,epoch)
         if not job.cancel_event.is_set() and epoch and engine_epoch()!=epoch:
             stats['epoch_changes']+=1; stats['cache_hits']=0
@@ -146,5 +150,14 @@ def scheduled(backend,job,items,workers,cache_dir,engine_epoch):
         elif job.errors:job.status='failed'
         else:job.status='clean'
         if ledger:ledger.complete(group,job.scan_id,job.status,stats,full and bool(epoch) and job.status in ('clean','infected') and not job.errors,int(time.time()))
+        # Never treat cache hits, partial, cancelled, changed-epoch, or error
+        # results as remediation evidence. Re-open the identical path before
+        # marking anything resolved; incoming retries remain an independent route.
+        if job.status=='clean' and epoch and not stats['epoch_changes']:
+            for path,(size,identity) in verified.items():
+                try:
+                    with backend._scheduled_open(job,path,size) as f:
+                        if fingerprint(f)==identity:reviewer.resolve_scheduled(review_candidates[path],identity,job.scan_id)
+                except (OSError,sqlite3.Error,ValueError):pass
     finally:
         if ledger is not None:ledger.close()

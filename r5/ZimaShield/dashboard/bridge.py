@@ -38,6 +38,8 @@ class Bridge:
         self.next_feed=0
         self.next_retry=0
         self.health='starting'
+        self.retry_cursor=0
+        self.next_failed_page=0
         self.thread=None
         if log is None:bind(backend.app,self.log)
     def reconcile_paths(self):
@@ -71,9 +73,37 @@ class Bridge:
                     break
                 w.watch.pending.setdefault(key,now-4)
         if w.watch.gap:return
+        # Recover exhausted transient failures from the durable journal. Limit
+        # each page to leave room for realtime arrivals and avoid spinning on
+        # files which no longer exist. They remain visible until verified.
+        if not w.gap and now>=self.next_failed_page and len(w.watch.pending)<4080:
+            rows=self.log.unresolved_retries(self.retry_cursor,16)
+            for ident,label,parts in rows:
+                if label in ('downloads','incoming') and label in w.fds:
+                    w.watch.pending.setdefault((label,parts),now-4)
+            self.retry_cursor=rows[-1][0] if rows else 0
+            self.next_failed_page=now+(5 if rows else 60)
         from adapter import stream
-        service(w.watch,w.fds,w.exclude,w.maximum,lambda src,n:stream(src,n,w.connect),w.record,limit=1,dedup=True)
-        self.health='catch-up' if w.gap else 'watching'
+        # Verify startup and recovery even when the inbox is empty. A probe
+        # made this cycle can be reused for its single stream attempt.
+        probe=self.health in ('starting','scanner unavailable')
+        if probe and not w.ready():
+            self.health='scanner unavailable'
+            return
+        ran=service(w.watch,w.fds,w.exclude,w.maximum,lambda src,n:stream(src,n,w.connect),w.record,limit=1,dedup=True,ready=(lambda:True) if probe else w.ready)
+        if ran is False:self.health='scanner unavailable'
+        else:self.health='catch-up' if w.gap else 'watching'
+    def review_candidates(self):
+        # Snapshot at most 4096 outstanding exact paths. A later error with a
+        # higher id cannot be cleared by this run's evidence.
+        result={}
+        for ident,label,parts in self.log.unresolved_retries(0,4096):
+            if label in ('downloads','incoming') and label in self.worker.paths and parts and all(p and p not in ('.','..') and '/' not in p and '\0' not in p for p in parts):
+                result[Path(self.worker.paths[label]).joinpath(*parts)]=(label,parts,ident)
+        return result
+    def resolve_scheduled(self,entry,identity,scan_id):
+        label,parts,through=entry
+        return self.log.resolve_clean(label,parts,json.loads(identity),'scheduled scan #'+str(scan_id),through)
     def report(self):
         state=self.worker.report(*self.log.feed_summary())
         state['worker']=self.health

@@ -80,8 +80,36 @@ function skipInfo(x){
  return {unknown,limited,text:[...Array.from(groups,([k,n])=>count(n)+' × '+k),
   ...(missing?[count(missing)+' without retained reasons']:[])].join(' · ')};
 }
+// Deduplicate only exact folder-relative paths with the same limit reason.
+function matchedLimitWarnings(s){
+ const scopes=new Set(),matched=new Map(),seen=new Set();
+ const limit=r=>r===limitReason||r==='Exceeds scanner inspection limit';
+ const incidentMap=new Map();
+ for(const e of s.incidents||[]){
+  if(e.resolved||e.kind!=='skip'||!limit(e.detail))continue;
+  const key=JSON.stringify([e.folder,e.file,e.detail]);
+  if(!incidentMap.has(key))incidentMap.set(key,e);
+ }
+ for(const x of [s.active,...(s.history||[])].filter(Boolean)){
+  const reviewed=x!==s.active&&s.monitor?.resolved?.some(r=>r.id===x.id&&r.finished_at&&r.finished_at===x.finished_at&&r.infected===x.infected&&r.errors===x.errors&&r.skipped===x.skipped);
+  if(reviewed)continue;
+  const scope=title(x),sk=skipInfo(x);
+  if(!(sk.unknown||sk.limited)||scopes.has(scope))continue;
+  scopes.add(scope);
+  const matches=[];
+  for(const d of Array.isArray(x.skipped_details)?x.skipped_details:[]){
+   if(!limit(d.reason)||typeof d.file!=='string')continue;
+   const m=/^\/scheduled-scan\/(downloads|incoming)\/(.+)$/.exec(d.file);
+   if(!m||m[2].split('/').some(p=>!p||p==='.'||p==='..'))continue;
+   const key=JSON.stringify([m[1],m[2],d.reason]);
+   if(incidentMap.has(key)&&!seen.has(key)){seen.add(key);matches.push(incidentMap.get(key));}
+  }
+  if(matches.length)matched.set(x,matches);
+ }
+ return {matched,seen};
+}
 function notices(s){
- const rows=[],seen=new Set(),seenSkips=new Set();
+ const rows=[],seen=new Set(),seenSkips=new Set(),limits=matchedLimitWarnings(s),unmatchedLimits=new Map();
  const add=(level,label,detail)=>rows.push([level==='Critical'||level==='Warning'?1:0,label,detail,level]);
  if(!s.ok)add('Warning','ClamAV status unavailable',s.reason);
  if(preview)add('Warning','Docker storage access','Earlier checks found writable paths to Docker storage.');
@@ -89,9 +117,22 @@ function notices(s){
  if(s.ok&&!preview&&!m)add('Warning','Security monitor unavailable','No fresh host report. Check the collector.');
  if(s.ok&&!preview&&s.incidents===null)add('Warning','Incoming event log unavailable','Check the event journal.');
  for(const e of s.incidents||[]){
-  if(!e.resolved&&e.kind==='skip'){const key=JSON.stringify([e.folder,e.file,e.detail]);if(seenSkips.has(key))continue;seenSkips.add(key);}
+  if(!e.resolved&&e.kind==='skip'){
+   const key=JSON.stringify([e.folder,e.file,e.detail]);
+   if(seenSkips.has(key))continue;seenSkips.add(key);
+   if(e.detail===limitReason||e.detail==='Exceeds scanner inspection limit'){
+    if(!limits.seen.has(key)){
+     if(!unmatchedLimits.has(e.folder))unmatchedLimits.set(e.folder,[]);
+     unmatchedLimits.get(e.folder).push(e);
+    }
+    continue;
+   }
+  }
  const level=e.resolved?'Resolved':e.kind==='detection'?'Critical':'Warning';
  add(level,'Incoming · '+e.folder+' · #'+e.id,when(new Date(e.ts*1000).toISOString())+' · '+e.file+' · '+e.detail)
+ }
+ for(const [folder,events] of unmatchedLimits){
+  add('Warning','Coverage · '+folder+' incoming limits',events.map(e=>e.file+' · '+e.detail).join(' · ')+' · Open scan history for individual runs.');
  }
  if(m){
   for(const msg of m.warnings){
@@ -112,7 +153,9 @@ function notices(s){
   if((sk.unknown||sk.limited)&&!seen.has(key)){
    seen.add(key);
    const why=[sk.limited?count(sk.limited)+' over scan limits':'',sk.unknown?count(sk.unknown)+' other or unexplained skips':''].filter(Boolean).join(' · ');
-   add('Warning','Coverage · '+key,why+'. '+sk.text+' · One warning per folder scope. Open scan history for individual runs.');
+   const confirmed=limits.matched.get(x)||[];
+   const files=confirmed.length?' · Also reported by incoming watcher: '+confirmed.map(e=>e.file+' ('+e.detail+')').join(' · '):'';
+   add('Warning','Coverage · '+key,why+'. '+sk.text+files+' · One warning per folder scope. Open scan history for individual runs.');
   }
  }
  return rows.sort((a,b)=>['Critical','Warning','Information','Resolved'].indexOf(a[3])-['Critical','Warning','Information','Resolved'].indexOf(b[3]))

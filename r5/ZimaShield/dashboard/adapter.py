@@ -2,6 +2,20 @@
 import socket,struct,os,time
 from watch import Watch, mount
 from priority import service
+def scanner_ready(connect):
+    """Require ClamAV protocol readiness, not just a listening TCP socket."""
+    try:
+        with connect() as client:
+            client.settimeout(2)
+            client.sendall(b'zPING\0')
+            response=bytearray()
+            while len(response)<5:
+                chunk=client.recv(5-len(response))
+                if not chunk:break
+                response.extend(chunk)
+            return response==b'PONG\0'
+    except (OSError,ValueError):return False
+
 def stream(src,size,connect):
     with connect() as client:
         client.settimeout(30)
@@ -21,7 +35,7 @@ class Incoming:
     def __init__(self,roots,exclude,maximum,connect,record):
         if not {'downloads','incoming'}<=roots.keys() or maximum<=0:raise ValueError()
         self.paths=dict(roots);self.exclude=exclude;self.maximum=maximum
-        self.connect=connect;self.record=record;self.fds={};self.watch=None
+        self.connect=connect;self.record=record;self.fds={};self.watch=None;self.probe_after=0
         try:
             for k,path in roots.items():
                 self.fds[k]=os.open(path,os.O_DIRECTORY|os.O_NOFOLLOW)
@@ -42,6 +56,12 @@ class Incoming:
                 finally:os.close(fd)
             except OSError:return False
         return True
+    def ready(self):
+        now=time.monotonic()
+        if now<self.probe_after:return False
+        if scanner_ready(self.connect):return True
+        self.probe_after=now+3
+        return False
     def tick(self,locked):
         if not self.roots_still_pinned():
             self.watch.gap=self.gap=True
@@ -50,7 +70,7 @@ class Incoming:
         if self.watch.burst():self.alarm=time.monotonic()+900
         if self.watch.gap:self.gap=True
         if locked and not self.watch.gap:
-            service(self.watch,self.fds,self.exclude,self.maximum,lambda src,n:stream(src,n,self.connect),self.record)
+            service(self.watch,self.fds,self.exclude,self.maximum,lambda src,n:stream(src,n,self.connect),self.record,dedup=True,ready=self.ready)
     def report(self,detections,errors,detection_id=None):
         return dict(detection_id=detection_id,ts=int(time.time()),pending=len(self.watch.pending),gap=self.gap or self.watch.gap,burst=self.alarm>time.monotonic(),detections=detections,errors=errors)
     def update_feed(self,path,journal):

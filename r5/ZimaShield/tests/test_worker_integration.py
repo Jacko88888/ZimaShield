@@ -27,6 +27,7 @@ class EndToEnd(unittest.TestCase):
                     attempts.append('one stream')
                     return local
                 w=Incoming(roots,lambda n:n.endswith('.partial'),1024,connect,db.record)
+                w.ready=lambda:True  # Existing stream-only protocol fixture
                 try:
                     self.assertTrue(w.report(*db.feed_summary())['gap'])
                     self.assertFalse(w.reconcile(completed=True))  # simulated successful catch-up receipt

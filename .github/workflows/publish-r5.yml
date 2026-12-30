@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      IMAGE: ghcr.io/jacko88888/zimashield-r5:0.7.0-r5
+      IMAGE: ghcr.io/jacko88888/zimashield-r5:0.7.0-r5.1
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -26,11 +26,15 @@ jobs:
           set -eu
           python3 -B r5/scripts/verify-package.py
           node tests/demo.cjs
-          docker build --pull --platform linux/amd64 --label org.opencontainers.image.source=https://github.com/Jacko88888/ZimaShield --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version=0.7.0-r5 -f r5/ZimaShield/Dockerfile.native -t "$IMAGE" r5/ZimaShield
+          node r5/ZimaShield/tests/test_notification_coverage.cjs
+          docker build --pull --platform linux/amd64 --label org.opencontainers.image.source=https://github.com/Jacko88888/ZimaShield --label org.opencontainers.image.revision="$GITHUB_SHA" --label org.opencontainers.image.version=0.7.0-r5.1 -f r5/ZimaShield/Dockerfile.native -t "$IMAGE" r5/ZimaShield
           docker run --rm --network none --entrypoint python "$IMAGE" -B -c 'import flask, cryptography, bootstrap, entry, scheduler, account, native_monitor'
       - name: Run regression suite in disposable Linux container
         run: |
-          docker run --rm --network none --workdir /snapshot/ZimaShield --mount type=bind,source="$GITHUB_WORKSPACE/r5",target=/snapshot,readonly --mount type=bind,source="$GITHUB_WORKSPACE/r5/ZimaShield/Apps",target=/app/Apps,readonly --entrypoint sh "$IMAGE" /snapshot/scripts/run-tests.sh
+          set -eo pipefail
+          docker run --rm --network none --workdir /snapshot/ZimaShield --mount type=bind,source="$GITHUB_WORKSPACE/r5",target=/snapshot,readonly --mount type=bind,source="$GITHUB_WORKSPACE/r5/ZimaShield/Apps",target=/app/Apps,readonly --entrypoint sh "$IMAGE" /snapshot/scripts/run-tests.sh 2>&1 | tee "$RUNNER_TEMP/regression.log"
+          grep -Fx 'OK' "$RUNNER_TEMP/regression.log"
+          grep '^Ran 120 tests in ' "$RUNNER_TEMP/regression.log"
       - name: Publish verified R5 image
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}

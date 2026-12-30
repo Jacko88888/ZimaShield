@@ -18,7 +18,9 @@ class Journal:
             yield conn
     def record(self,label,parts,kind,detail,*,file_identity=None):
         if kind not in ('detection','skip','error','retry','clean'):raise ValueError()
-        if kind=='clean':return
+        if kind=='clean':
+            if file_identity is not None:self.resolve_clean(label,parts,file_identity,'incoming full stream')
+            return
         rel=json.dumps(parts,ensure_ascii=True)
         with self.connect() as c:
             c.execute('BEGIN IMMEDIATE')
@@ -27,6 +29,20 @@ class Journal:
                 new=c.execute('INSERT OR IGNORE INTO shield_detection_identity_v1(folder,path,signature,identity) VALUES(?,?,?,?)',(label,rel,detail[:512],json.dumps(file_identity,separators=(',',':'))))
                 if not new.rowcount:return
             c.execute('INSERT INTO shield_events_v1(at,kind,folder,path,detail) VALUES(?,?,?,?,?)',(int(time.time()),kind,label,rel,detail[:512]))
+    def unresolved_retries(self,after=0,limit=16):
+        # Journal doubles as the durable retry ledger; no old incident is removed.
+        if type(after) is not int or after<0 or not 1<=limit<=4096:raise ValueError('Invalid retry page')
+        with self.connect() as c:
+            rows=c.execute("SELECT id,folder,path FROM shield_events_v1 WHERE id>? AND kind IN ('error','retry') AND resolved_at IS NULL ORDER BY id LIMIT ?",(after,limit)).fetchall()
+        return [(i,label,tuple(json.loads(path))) for i,label,path in rows]
+    def resolve_clean(self,label,parts,identity,source,through=None):
+        if label not in ('downloads','incoming') or not parts or any(not isinstance(p,str) or not p or p in ('.','..') or '/' in p or '\0' in p for p in parts):raise ValueError('Invalid verified path')
+        if not isinstance(identity,(list,tuple)) or len(identity)!=7 or any(type(n) is not int for n in identity):raise ValueError('Invalid file fingerprint')
+        if source!='incoming full stream' and not (isinstance(source,str) and source.startswith('scheduled scan #') and source[16:].isdigit()):raise ValueError('Invalid evidence source')
+        now=int(time.time())
+        proof=json.dumps(dict(source=source,verdict='stream: OK',fingerprint=identity,verified_at=now),separators=(',',':'))
+        with self.connect() as c:
+            return c.execute("UPDATE shield_events_v1 SET resolved_at=?,evidence=? WHERE folder=? AND path=? AND kind IN ('error','retry') AND resolved_at IS NULL AND at<=? AND (? IS NULL OR id<=?)",(now,proof,label,json.dumps(parts,ensure_ascii=True),now,through,through)).rowcount
     def summary(self):
         with self.connect() as c:
             rows=dict(c.execute('SELECT kind,COUNT(*) FROM shield_events_v1 WHERE resolved_at IS NULL GROUP BY kind'))
