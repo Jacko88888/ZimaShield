@@ -4,19 +4,23 @@
 
 The [R5.1 build](https://github.com/Jacko88888/ZimaShield/actions/runs/52643787898) verified 186 manifest entries and passed 120 Python tests without skips plus six dashboard assertions. This supersedes the environment limitations in the [pre-build review](../r5/docs/READINESS-REVIEW.md). The [installer](install-r5.md) pins `ghcr.io/jacko88888/zimashield-r5@sha256:12531ed9856e9376a0e0c46c8b7fd140a7ad30da89457d02d6b646ef31735d25` (tag `0.7.0-r5.1`).
 
+The [R5.1 fresh download and runtime check](https://github.com/Jacko88888/ZimaShield/actions/runs/52644011116) passed. Chrome generated two-folder and seven-folder imports. Both passed Compose validation and all four images downloaded without credentials. The two-folder stack started on a disposable Ubuntu runner with an isolated gateway. It passed the private ntfy permission check and HTTPS owner form check. The scanner test simulated an unavailable endpoint, verified queue recovery and retained evidence, rejected an incomplete stream and detected the harmless EICAR fixture with real ClamAV.
+
+The original review notes under `r5/` describe earlier builds and test counts. Use the [current setup instructions](install-r5.md) for fresh installations. Existing installations need a separate upgrade plan.
+
 ## Original R5 image verification
 
 The [R5 build](https://github.com/Jacko88888/ZimaShield/actions/runs/52511282868) ran all 110 tests successfully in a disposable Linux container. The [anonymous download test](https://github.com/Jacko88888/ZimaShield/actions/runs/52511467913) pulled the new image without credentials. The [Chrome and Compose checks](https://github.com/Jacko88888/ZimaShield/actions/runs/52511805532) generated two-folder and seven-folder configurations and pulled all four images. Use the [new installer](install-r5.md) for the published build.
 
-Pinned image: `ghcr.io/jacko88888/zimashield-r5@sha256:1d6ce834a5c00f57bacf305599cb467e658ee637cb4f7418467d89f3544fd888`
+Previous R5 image: `ghcr.io/jacko88888/zimashield-r5@sha256:1d6ce834a5c00f57bacf305599cb467e658ee637cb4f7418467d89f3544fd888`
 
 The older restricted run below is retained for reproducibility. Its missing kernel capabilities were available on the subsequent GitHub runner.
 
-## Fresh Docker start
+## Original R5 Docker start
 
 The [isolated stack test](https://github.com/Jacko88888/ZimaShield/actions/runs/52512016953) passed on a disposable Ubuntu runner. It used the two-folder configuration generated in Chrome. The bootstrap and gateway ran on an internal Docker network instead of the device LAN. The test required mount pins, the private ntfy permission marker, a trusted HTTPS owner form and a healthy ClamAV container. It did not create an owner account, test delivery to a physical phone or exercise the ZimaOS graphical importer.
 
-## Package integrity
+## Original archive integrity
 
 The archive `ZimaShield-v0.7.0-R5-GitHub-Review.zip` matched the supplied SHA-256 digest `6293a7604496cf97d939041325b043812e3b4ecb91419a5820ced603a7c5ff6b`. The [original manifest](https://github.com/Jacko88888/ZimaShield/blob/58db9253b9bbc9cbfd3afaecacbcf338dcf390de/r5/SHA256SUMS) verified 183 files. Including the manifest, the package contains 184 files.
 
