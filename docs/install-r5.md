@@ -36,6 +36,7 @@ Check the scanner comes online, the expected folders appear, and a scan of a har
 ## If setup stops
 
 - **Image pull error** — Verify the generated file uses `ghcr.io/jacko88888/zimashield-r5@sha256:…`. The Compose file under `r5/ZimaShield/Apps` is a historical lab template. Never enter GitHub tokens or use the private R4 image.
+- **Gateway 502 or missing private phone alerts** — Check that ZimaOS kept the [socket mappings](#zimaos-181-storage-check) and their permissions. If the problem persists, see the [optional administrator checks](#optional-administrator-checks). Leave live sockets in place.
 - **Waiting for storage** — Verify each source folder exists, is on a supported filesystem and is mounted read-only. Keep all paths separate. Do not broaden access or reset stored mount identities.
 - **Pairing expired or code lost** — Keep the state directory intact. Generating another file does not replace an existing claim. Stop and report the issue privately.
 - **Rollback** — Stop only the new test project and restore your pre-test snapshot if needed. Preserve app state and original folder contents. Upgrades over a previous installation and automatic updates are outside this beta.
@@ -45,3 +46,25 @@ For feedback, include ZimaOS version, CPU architecture, step and a redacted erro
 ## Verify the download
 
 The offline setup file for this build has SHA-256 `c7d14a976abf8911b9edd6a2f3d8da849d8755412d97d9762150f790be3d27ee`. It creates a different private pairing code for every installation. The Compose file uses the [tested R5 manifest](r5-review.md) by digest so future tag changes cannot silently change the image. Do not use this fresh-install wizard to update existing state.
+
+## Optional administrator checks
+
+The installer build checks both the original Compose template and the public version for matching socket directories and permissions. Those checks run before distribution. They cannot see what the target device mounts after import.
+
+| Host directory under `/DATA/AppData/zimashield-r5` | Container path | Writers | Read-only consumers |
+| --- | --- | --- | --- |
+| `app-io` | `/s` | dashboard | gateway, scheduler, monitor |
+| `ntfy-io` | `/n` | ntfy-init, then ntfy | gateway, monitor |
+
+On a test device with `findmnt` installed, these optional read-only commands identify the backing filesystems.
+
+```sh
+findmnt -T /DATA/AppData/zimashield-r5/app-io -no TARGET,SOURCE,FSTYPE,OPTIONS
+findmnt -T /DATA/AppData/zimashield-r5/ntfy-io -no TARGET,SOURCE,FSTYPE,OPTIONS
+```
+
+Compare each service’s actual Docker mounts with the table. If they differ, stop setup and report the redacted mismatch. Keep socket directories separate from scan folders. Verify HTTPS sign-in, a scheduled scan and delivery of a private test notification. A socket file alone cannot confirm communication.
+
+If startup reports a protected folder change, check the original drive, mount location and read-only permissions. The dashboard checks the filesystem identity, folder inode, mount root and Docker source. Restore the approved storage before retrying. Keep the saved identities, accounts, certificates and scan history intact.
+
+See the [verification report](r5-review.md) for the scope of automated testing and the remaining native ZimaOS checks.

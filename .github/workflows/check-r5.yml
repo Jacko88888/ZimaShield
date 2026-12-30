@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/check-r5.yml', 'install/**']
+    paths: ['.github/workflows/check-r5.yml', 'install/**', 'r5/ZimaShield/Apps/ZimaShield/**', 'r5/ZimaShield/native/scope.py']
 permissions:
   contents: read
 jobs:
@@ -21,11 +21,15 @@ jobs:
           IMAGE=ghcr.io/jacko88888/zimashield-r5@sha256:12531ed9856e9376a0e0c46c8b7fd140a7ad30da89457d02d6b646ef31735d25
           docker pull --platform linux/amd64 "$IMAGE"
           docker run --rm --network none --entrypoint python "$IMAGE" -B -c 'import bootstrap, entry, account, scheduler, native_monitor'
-      - name: Test the offline installer in Chrome
+      - name: Check generated installer, socket mounts and protected folders
         run: |
           set -eu
           python3 install/builder.py sha256:12531ed9856e9376a0e0c46c8b7fd140a7ad30da89457d02d6b646ef31735d25
           git diff --exit-code --stat -- install/ZimaShield-Setup.html
+          python3 -B install/test_runtime_paths.py
+      - name: Test the offline installer in Chrome
+        run: |
+          set -eu
           python3 -m venv "$RUNNER_TEMP/testenv"
           "$RUNNER_TEMP/testenv/bin/pip" install playwright==1.51.0
           "$RUNNER_TEMP/testenv/bin/python" install/test_setup.py
