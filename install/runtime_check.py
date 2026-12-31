@@ -16,7 +16,19 @@ for key in ('bootstrap','gateway'):
     service=services[key]
     assert service.pop('network_mode')=='host'
     service['networks']={'trial':{'ipv4_address':'192.168.55.10'}}
-    service['networks']['tail']={'ipv4_address':'100.64.1.10','interface_name':'tailscale0'}
+    service['networks']['tail']={'ipv4_address':'100.64.1.10'}
+# Older runner engines cannot set interface_name. Resolve the isolated peer
+# bridge by actual IP and alias only its name during this synthetic bootstrap.
+services['bootstrap']['entrypoint']=['python','-B','-c',"""
+import os,socket,bootstrap as b
+os.umask(0o077)
+matches=[name for _,name in socket.if_nameindex()
+         if b._read_safe(b.interface_addr,name) and b.interface_addr(name)[0]=='100.64.1.10']
+assert len(matches)==1
+def address(name):
+    return b.interface_addr(matches[0] if name=='tailscale0' else name)
+b.init(listeners=b.resolve_listener(iface_fn=address))
+"""]
 for k in ('Downloads','Incoming'):
     folder=Path('/DATA/Test')/k
     folder.mkdir(parents=True,exist_ok=False)

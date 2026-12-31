@@ -27,6 +27,7 @@ jobs:
           python3 install/builder.py sha256:5247ac1e3b7838dd37e6cf9d51ab0666df9bf56cd490bb7a8bcda34edc77a182
           git diff --exit-code --stat -- install/ZimaShield-Setup.html
           python3 -B install/test_runtime_paths.py
+          node install/test_dashboard.cjs
       - name: Test the offline installer in Chrome
         run: |
           set -eu
