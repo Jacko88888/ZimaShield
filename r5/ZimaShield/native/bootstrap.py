@@ -10,6 +10,18 @@ def private_ip(v):
  p=ipaddress.IPv4Address(v)
  if not any(p in n for n in PRIVATE):raise ValueError('Only an exact RFC1918 IPv4 listener is allowed')
  return p
+def https_port():
+ value=os.getenv('ZIMASHIELD_HTTPS_PORT','8099')
+ if not re.fullmatch('[1-9][0-9]{3,4}',value) or not 1024<=int(value)<=65535:
+  raise ValueError('Choose a free HTTPS port between 1024 and 65535')
+ return value
+
+def tail_address(raw):
+ address=ipaddress.IPv4Address(raw)
+ if address not in ipaddress.IPv4Network('100.64.0.0/10') or str(address)=='100.100.100.100':
+  raise ValueError('Expected a Tailscale device IPv4 address')
+ return str(address)
+
 def default_interfaces(text):
  return sorted(set(line.split()[0] for line in text.splitlines()[1:] if len(line.split())>=8 and line.split()[1]=='00000000' and int(line.split()[3],16)&1))
 def interface_addr(name):
@@ -46,6 +58,13 @@ def resolve_listener(env=None,routes=None,iface_fn=interface_addr,names_fn=socke
   tc=ipaddress.IPv4Network(env.get('ZIMASHIELD_TUNNEL_CIDR',''),strict=True)
   if p not in tc or tc.prefixlen<24 or not tc.subnet_of(actual):raise ValueError('Tunnel trusted subnet must be narrow and assigned')
   listeners.append({'ip':str(p),'cidr':str(tc),'kind':'tunnel'})
+ ts=env.get('ZIMASHIELD_TS_IP','').strip()
+ peer=env.get('ZIMASHIELD_TS_PEER','').strip()
+ if ts or peer:
+  ts,peer=tail_address(ts),tail_address(peer)
+  if ts==peer or _read_safe(iface_fn,'tailscale0') is None or iface_fn('tailscale0')[0]!=ts:
+   raise ValueError('Use the host tailscale0 address and a different approved Tailscale client')
+  listeners.append({'ip':ts,'cidr':peer+'/32','kind':'tailscale'})
  return listeners
 def _read_safe(fn,name):
  try:return fn(name)
@@ -77,9 +96,15 @@ def make_tls(ca_dir,gateway_dir,public_dir,listeners):
  atomic(public_dir/'ZimaShield-LAN-CA.crt',ca.public_bytes(serialization.Encoding.PEM),0o644)
  return ca.fingerprint(hashes.SHA256()).hex().upper()
 def gateway_config(listeners):
+ port=https_port()
  server=[]
  for item in listeners:
-  ip=item['ip'];cidr=item['cidr'];private_ip(ip);ipaddress.IPv4Network(cidr,strict=True)
+  ip=item['ip'];cidr=item['cidr']
+  network=ipaddress.IPv4Network(cidr,strict=True)
+  if item['kind']=='tailscale':
+   if network.prefixlen!=32 or tail_address(ip)==tail_address(network.network_address):
+    raise ValueError('One distinct Tailscale peer required')
+  else:private_ip(ip)
   # Subscriber routes exist only on the verified LAN address, never the tunnel.
   phone='' if item['kind']!='lan' else '''
  location = /zimashield-alerts { auth_request /__notify_ready; limit_except GET { deny all; } proxy_set_header Authorization $http_authorization; proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header X-Real-IP $remote_addr; proxy_pass http://private_ntfy; }
@@ -87,11 +112,11 @@ def gateway_config(listeners):
 '''
   server.append(f'''
  server {{
- listen {ip}:8099 ssl;
+ listen {ip}:{port} ssl;
  server_name {ip};
  ssl_certificate /gateway/server.crt; ssl_certificate_key /gateway/server.key;
  ssl_protocols TLSv1.2 TLSv1.3;
- if ($http_host != "{ip}:8099") {{ return 403; }}
+ if ($http_host != "{ip}:{port}") {{ return 403; }}
  if ($shield_deny) {{ return 403; }}
  allow {cidr}; deny all;
  limit_req zone=shield burst=30 nodelay;
@@ -108,7 +133,7 @@ def gateway_config(listeners):
  location / {{ proxy_intercept_errors on; error_page 502 503 504 =503 /setup-mounts.html; proxy_set_header Authorization ""; proxy_set_header X-ZimaShield-Internal ""; proxy_set_header X-ClamAV-Schedule ""; proxy_set_header Host $http_host; proxy_pass http://unix:/s/dashboard.sock:; }}
  }}
 ''')
- origins='\n'.join(f' "POST:https://{v["ip"]}:8099" 0;' for v in listeners)
+ origins='\n'.join(f' "POST:https://{v["ip"]}:{port}" 0;' for v in listeners)
  return '''user root;
 worker_processes 1;
 pid /tmp/nginx.pid;
@@ -152,11 +177,12 @@ def init(base=P('/native'),listeners=None,owner_hash=None,clock=time.time):
   p.mkdir(mode=0o700,parents=True,exist_ok=True)
   if not p.is_dir() or p.is_symlink():raise ValueError('Invalid installer state directory')
   p.chmod(0o755 if n=='public' else 0o700)
+ port=https_port()
  listeners=listeners or resolve_listener()
  sentinel=dirs['bootstrap']/'ready.json'
  if sentinel.exists():
   state=json.loads(sentinel.read_text())
-  if state['listeners']!=listeners:raise ValueError('Network identity changed; retain existing TLS and stop for owner review')
+  if state['listeners']!=listeners or state.get('port','8099')!=port:raise ValueError('Network identity changed; retain existing TLS and stop for owner review')
   for n in ('gateway/nginx.conf','gateway/setup-mounts.html','gateway/server.crt','gateway/server.key','ca-private/ca.key','public/ZimaShield-LAN-CA.crt','app-config/account-bootstrap.json','app-config/schedule.key','scanner-config/clamd.conf','ntfy-config/server.yml','enrolment/phone.json'):
    if not (base/n).is_file():raise ValueError('Existing native installation state incomplete; refuse fresh registration')
   verify_manifests(base)
@@ -180,11 +206,11 @@ def init(base=P('/native'),listeners=None,owner_hash=None,clock=time.time):
  sub=secrets.token_urlsafe(24);pub=secrets.token_urlsafe(32)
  atomic(dirs['ntfy-seed']/'publisher-password',pub.encode())
  atomic(dirs['ntfy-seed']/'subscriber-password',sub.encode())
- dump(dirs['enrolment']/'phone.json',{'username':'subscriber','password':sub,'topic':'zimashield-alerts','url':'https://'+listeners[0]['ip']+':8099'})
+ dump(dirs['enrolment']/'phone.json',{'username':'subscriber','password':sub,'topic':'zimashield-alerts','url':'https://'+listeners[0]['ip']+':'+port})
  dump(dirs['ntfy-config']/'server.yml',ntfy_config())
  atomic(dirs['ntfy-config']/'init.sh',(P(__file__).parent/'ntfy-init.sh').read_bytes(),0o700)
  write_manifests(base)
- dump(sentinel,{'schema':1,'listeners':listeners,'fingerprint':fingerprint})
+ dump(sentinel,{'schema':1,'port':port,'listeners':listeners,'fingerprint':fingerprint})
  return {'new':True,'listeners':listeners,'fingerprint':fingerprint}
 if __name__=='__main__':
  os.umask(0o077)

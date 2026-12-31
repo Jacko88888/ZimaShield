@@ -1,5 +1,13 @@
 # R5 review and test results
 
+## R5.2 fresh installation
+
+The [Linux build](https://github.com/Jacko88888/ZimaShield/actions/runs/52887998219) passed 123 regression tests and six dashboard assertions. The [installer and recovery run](https://github.com/Jacko88888/ZimaShield/actions/runs/52888274367) checked anonymous downloads, 17 installer tests, browser exports with two and seven folders, and separate engine and protection status messages.
+
+The isolated Docker test used port 8443. The monitor restricted a test reports directory from 0777 to 0700. The test created a disposable owner and checked the authenticated engine, health, scan status, history and report endpoints. It also verified queue recovery and EICAR detection. The gateway accepted the selected client and rejected another client on an isolated bridge simulating Tailscale addresses. This test did not join a live tailnet.
+
+The [fresh-install helper](../install/ZimaShield-Setup.html) pins `ghcr.io/jacko88888/zimashield-r5@sha256:5247ac1e3b7838dd37e6cf9d51ab0666df9bf56cd490bb7a8bcda34edc77a182`. Previous installers retain their older images. The new helper uses separate AppData and does not migrate existing accounts. Native ZimaOS import, physical reboot, direct Tailscale and handset delivery still require device testing.
+
 ## R5.1 startup and recovery
 
 [GitHub Actions run 52691473898](https://github.com/Jacko88888/ZimaShield/actions/runs/52691473898) passed 17 installer and storage tests, Chrome export with two and seven folders, Compose validation and anonymous downloads of all four images. The installer and pinned image are unchanged.

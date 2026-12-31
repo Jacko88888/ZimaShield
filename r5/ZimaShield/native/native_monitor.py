@@ -33,12 +33,29 @@ def update_phone(incidents,config,tokenfile=P('/ntfy-token/publisher.token'),enr
   try:marker.unlink(missing_ok=True)
   except OSError:pass
  atomic(config,json.dumps(cfg).encode())
+def secure_reports(directory=P('/reports')):
+ # Only the dedicated mount root. Never follow links or chmod protected files.
+ fd=os.open(directory,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+ try:
+  st=os.fstat(fd)
+  if st.st_uid!=os.geteuid():
+   raise ValueError('Expected monitor-owned AppData reports mount. Check the reports mapping.')
+  if stat.S_IMODE(st.st_mode)!=0o700:
+   if set(os.listdir(fd))-{'shield-state.json'}:
+    raise ValueError('Unexpected files in reports mount. Verify AppData mapping.')
+   os.fchmod(fd,0o700)
+  if stat.S_IMODE(os.fstat(fd).st_mode)!=0o700:
+   raise ValueError('Reports filesystem must support private permissions')
+ finally:os.close(fd)
+
 def main():
+ secure_reports()
  os.umask(0o077)
  ready=P('/bootstrap/ready.json')
  while not ready.is_file():time.sleep(2)
- listeners=json.loads(ready.read_text())['listeners'];lan=next(x['ip'] for x in listeners if x['kind']=='lan')
- os.environ.update(ZIMASHIELD_DB='/data/clamav-dashboard.db',ZIMASHIELD_DASHBOARD_SOCKET='/s/dashboard.sock',ZIMASHIELD_INTERNAL_KEY_FILE='/app-config/schedule.key',ZIMASHIELD_NTFY_SOCKET='/n/ntfy.sock',ZIMASHIELD_ALERT_URL='https://'+lan+':8099/zimashield-alerts',ZIMASHIELD_GATEWAYS='dashboard,gateway',ZIMASHIELD_INCIDENT_LEDGER_DIR='/monitor-state',ZIMASHIELD_RECEIPT_ENROLMENT='/enrolment/phone.json')
+ state=json.loads(ready.read_text());port=state.get('port','8099')
+ listeners=state['listeners'];lan=next(x['ip'] for x in listeners if x['kind']=='lan')
+ os.environ.update(ZIMASHIELD_DB='/data/clamav-dashboard.db',ZIMASHIELD_DASHBOARD_SOCKET='/s/dashboard.sock',ZIMASHIELD_INTERNAL_KEY_FILE='/app-config/schedule.key',ZIMASHIELD_NTFY_SOCKET='/n/ntfy.sock',ZIMASHIELD_ALERT_URL='https://'+lan+':'+port+'/zimashield-alerts',ZIMASHIELD_GATEWAYS='dashboard,gateway',ZIMASHIELD_INCIDENT_LEDGER_DIR='/monitor-state',ZIMASHIELD_RECEIPT_ENROLMENT='/enrolment/phone.json')
  import monitor,incidents,inventory
  inventory.collect=lambda:load_snapshot()['items']
  def counts(name,now):

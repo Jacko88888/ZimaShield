@@ -5,30 +5,36 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:830px;padding:32px 18px;background:#0c111b;color:#eaf2fd;font:16px/1.5 system-ui}header{display:flex;gap:12px;align-items:center;font-size:21px;font-weight:750}img{width:46px}small{color:#83e3ce;letter-spacing:.09em;font-size:12px}h1,h2{line-height:1.18}h2{font-size:20px;margin-top:0}p,li{color:#bbcbdf}section{margin:18px 0;background:#151f2d;padding:clamp(16px,4vw,30px);border:1px solid #304257;border-radius:18px}label{display:block;font-weight:600;margin:15px 0 5px}input,button,textarea{font:inherit;border-radius:9px;padding:12px;border:1px solid #44607b;background:#091320;color:inherit;max-width:100%}input,textarea{width:100%}button{background:#88ead1;color:#0c2728;font-weight:700;cursor:pointer;margin:8px 0}button+button{margin-left:6px;background:#203249;color:white}summary{cursor:pointer;color:#8ae4d5;margin:20px 0}code{overflow-wrap:anywhere;color:#a3edda}#error{color:#ffd495}ol{padding-left:22px}li{margin-bottom:12px}textarea{font:13px monospace;resize:vertical}input[type=checkbox]{width:auto}button:disabled{opacity:.6}input:focus,button:focus{outline:2px solid #8ae4d5}
 </style></head><body>
-<header><img alt="" id="icon">ZimaShield <small>R5.1 · AMD64</small></header>
+<header><img alt="" id="icon">ZimaShield <small>R5.2 · AMD64</small></header>
 <h1>Prepare your ZimaOS install</h1>
 <p>For a fresh test device only. This page runs offline. It prepares a Docker Compose file for ZimaOS and keeps your private setup code in this tab.</p>
 <noscript>Open this file locally with JavaScript enabled.</noscript>
 <form id="setup" autocomplete="off">
 <section><h2>1 &nbsp; Your ZimaOS device</h2>
 <label for="ip">Private IPv4 address of your ZimaOS device</label><input id="ip" required placeholder="Example: 192.168.50.25" inputmode="decimal">
-<p>Use the LAN address without a port. Connect from the same local subnet. Port 8099 must be free.</p>
+<p>Use the LAN address without a port.</p>
+<label for="port">HTTPS port</label><input id="port" required inputmode="numeric" value="8099">
+<p>Already using 8099? Try 8443 if free. Keep your other app running. This offline page cannot check for clashes.</p>
+<details id="tailscale"><summary>Optional · Access from one Tailscale device</summary>
+<p>Use only if Tailscale runs on the ZimaOS host with a tailscale0 interface. Leave both fields empty for LAN only. Use the two 100.x addresses from Tailscale. Keep phone alerts on the LAN.</p>
+<label for="ts">ZimaOS Tailscale IPv4</label><input id="ts" placeholder="100.64.1.10">
+<label for="peer">Your connecting device’s Tailscale IPv4</label><input id="peer" placeholder="100.64.1.20"></details>
 <h2>2 &nbsp; Choose test folders</h2><p>Use full, existing paths on the server. Choose separate folders containing sample files. Their contents will be available to the scanner read-only. Keep system folders and application data outside the scan selection.</p>
 <label for="downloads">Downloads</label><input id="downloads" required placeholder="/DATA/Test/Downloads">
 <label for="incoming">Incoming files</label><input id="incoming" required placeholder="/DATA/Test/Incoming">
 <details><summary>Optional nightly and weekly folders</summary>
 <div id="more"></div></details>
 <p>Only the dedicated collector receives Docker socket access. This is a privileged permission. The collector is configured to report on this project only.</p>
-<label><input type="checkbox" required> This is an isolated test device. I checked the folders and <code>/DATA/AppData/zimashield-r5</code> is unused.</label>
+<label><input type="checkbox" required> This is an isolated test device. I checked the folders and <code>/DATA/AppData/zimashield-r52</code> is unused.</label>
 <p role="alert" id="error"></p><button id="create" type="submit">Prepare installation file</button>
 </section></form>
 <section id="result" hidden><h2>3 &nbsp; Import into ZimaOS</h2>
 <p>Keep this tab open. Reloading loses your pairing code. The installation file contains your local paths and a digest, so keep it private.</p>
 <button id="download">Download Compose file</button><button id="copy">Copy Compose</button>
 <details><summary>Inspect Compose or copy manually</summary><textarea id="output" rows="8" readonly></textarea></details>
-<ol><li>Open ZimaOS → Apps → Install Custom App → Import → Docker Compose. Paste or import the generated file. Check scan folders are read-only. Keep app-io and ntfy-io under /DATA/AppData/zimashield-r5. Never map them to /etc or /mnt/overlay. Then install. Allow time for image and antivirus signature downloads.</li>
-<li>Verify the public certificate <code>/DATA/AppData/zimashield-r5/public/ZimaShield-LAN-CA.crt</code> against the SHA-256 fingerprint in the authenticated bootstrap service logs before trusting it in your test browser. Stop on a mismatch or a browser warning. Never copy the CA private key.</li>
-<li>Open <code id="url"></code> in that browser. Enter the owner code below within two hours of the first start. Save the separate recovery code when prompted.</li></ol>
+<ol><li>Open ZimaOS → Apps → Install Custom App → Import → Docker Compose. Paste or import the generated file. Check scan folders are read-only. Keep app-io and ntfy-io under /DATA/AppData/zimashield-r52. Never map them to /etc or /mnt/overlay. Then install. Allow time for image and antivirus signature downloads.</li>
+<li>Verify the public certificate <code>/DATA/AppData/zimashield-r52/public/ZimaShield-LAN-CA.crt</code> against the SHA-256 fingerprint in the authenticated bootstrap service logs before trusting it in your test browser. Stop on a mismatch or a browser warning. Never copy the CA private key.</li>
+<li>Open <code id="url"></code><span id="remote"></span> in that browser. Enter the owner code below within two hours of the first start. Save the separate recovery code when prompted.</li></ol>
 <label for="claim">Private one-time owner code</label><input id="claim" readonly type="password" autocomplete="off">
 <button id="reveal">Show code</button><button id="copyCode">Copy owner code</button>
 <p id="message" role="status"></p><p>After setup, clear the clipboard and close this page. For phone alerts, open Account &amp; Security → Private phone enrollment.</p></section>
@@ -57,7 +63,17 @@ function prepare(ip,paths){
   seen.push(name);
  }
  const cfg=JSON.parse(JSON.stringify(spec)),s=cfg.services;
- s.bootstrap.environment.ZIMASHIELD_LAN_IP=ip;
+ const port=el('port').value.trim(),ts=el('ts').value.trim(),peer=el('peer').value.trim();
+ if(!/^[1-9][0-9]{3,4}$/.test(port)||+port<1024||+port>65535)throw Error('Choose a port from 1024 to 65535.');
+ const validTail=value=>{
+  const parts=value.split('.').map(Number);
+  return parts.length===4&&parts.join('.')===value&&parts.every(n=>Number.isInteger(n)&&n>=0&&n<=255)&&parts[0]===100&&parts[1]>=64&&parts[1]<128&&value!=='100.100.100.100';
+ };
+ if((ts||peer)&&(!validTail(ts)||!validTail(peer)||ts===peer))throw Error('Enter two different Tailscale device addresses or clear both fields.');
+ const meta=cfg['x-casaos'];
+ meta.port_map=port;
+ meta.tips.before_install.en_US='Use HTTPS port '+port+'. Check both read-only test folders and the new app directory. The Docker collector requires privileged socket access.';
+ Object.assign(s.bootstrap.environment,{ZIMASHIELD_LAN_IP:ip,ZIMASHIELD_HTTPS_PORT:port,ZIMASHIELD_TS_IP:ts,ZIMASHIELD_TS_PEER:peer});
  s.dashboard.volumes=s.dashboard.volumes.filter(m=>{
   if(!m.target.startsWith('/scheduled-scan/'))return true;
   const path=paths[m.target.split('/').pop()];if(!path)return false;
@@ -68,7 +84,7 @@ function prepare(ip,paths){
    if(/^\/(etc|mnt\/(overlay|boot))(\/|$)/i.test(m.source))throw Error('System mount detected. Stop and download a fresh setup file.');
    if(m.target==='/s'||m.target==='/n'){
     const app=m.target==='/s';
-    const path='/DATA/AppData/zimashield-r5/'+(app?'app-io':'ntfy-io');
+    const path='/DATA/AppData/zimashield-r52/'+(app?'app-io':'ntfy-io');
     const writer=app?service==='dashboard':['ntfy-init','ntfy'].includes(service);
     if(m.type!=='bind'||m.source!==path||Boolean(m.read_only)===writer)throw Error('Unexpected socket mapping. Stop and check the installer.');
    }
@@ -84,13 +100,15 @@ el('setup').onsubmit=async e=>{
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret));
   cfg.services.bootstrap.environment.ZIMASHIELD_OWNER_CLAIM_SHA256=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
   el('output').value=JSON.stringify(cfg,null,2);el('claim').value=secret;
-  el('url').textContent='https://'+ip+':8099/account/setup';
+  const port=cfg['x-casaos'].port_map,ts=cfg.services.bootstrap.environment.ZIMASHIELD_TS_IP;
+  el('url').textContent='https://'+ip+':'+port+'/account/setup';
+  el('remote').textContent=ts?' or, from the approved Tailscale device, https://'+ts+':'+port+'/account/setup':'';
   el('setup').hidden=true;el('result').hidden=false;window.scrollTo(0,0);
  }catch(err){el('error').textContent=err.message;el('create').disabled=false;}
 };
 el('download').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('output').value],{type:'application/yaml'}));
- a.download='ZimaShield-R5.yml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ a.download='ZimaShield-R5.2.yml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 el('reveal').onclick=()=>{const c=el('claim');c.type=c.type==='password'?'text':'password';el('reveal').textContent=c.type==='password'?'Show code':'Hide code';};
 async function copy(key){

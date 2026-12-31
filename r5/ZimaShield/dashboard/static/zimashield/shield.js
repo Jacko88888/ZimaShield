@@ -111,7 +111,7 @@ function matchedLimitWarnings(s){
 function notices(s){
  const rows=[],seen=new Set(),seenSkips=new Set(),limits=matchedLimitWarnings(s),unmatchedLimits=new Map();
  const add=(level,label,detail)=>rows.push([level==='Critical'||level==='Warning'?1:0,label,detail,level]);
- if(!s.ok)add('Warning','ClamAV status unavailable',s.reason);
+ if(!s.ok)add('Warning',s.engineOnline?'Protection needs attention':'ClamAV status unavailable',s.reason);
  if(preview)add('Warning','Docker storage access','Earlier checks found writable paths to Docker storage.');
  const m=s.monitor;
  if(s.ok&&!preview&&!m)add('Warning','Security monitor unavailable','No fresh host report. Check the collector.');
@@ -162,7 +162,7 @@ function notices(s){
 }
 function result(s){
  const x=s.history?.[0];
- if(!s.ok)return ['Scanner status unavailable',s.reason,'neutral'];
+ if(!s.ok)return s.engineOnline?['ClamAV online · Check protection',s.reason,'warn']:['Scanner status unavailable',s.reason,'neutral'];
  if(s.active)return [s.active.infected?'Detections during scan':'Scan in progress',title(s.active)+' · '+progress(s.active),issues(s.active)?'warn':''];
  if(!x)return ['Scanner online','No completed scan available.',''];
  if(x.infected)return ['Detections recorded',summary(x),'warn'];
@@ -172,19 +172,19 @@ function result(s){
 function render(){
  const s=state,records=notices(s),n=records.filter(x=>x[0]).length,x=s.history?.[0],a=s.active;
  const [heading,sub,tone]=result(s);
- stamp.textContent=preview?'Offline preview':s.ok?'ClamAV · '+when(s.time):'Status unavailable';
+ stamp.textContent=preview?'Offline preview':s.ok||s.engineOnline?'ClamAV · '+when(s.time):'Status unavailable';
  badge.textContent=n||'0';tile.dataset.tone=!s.ok?'neutral':n?'warn':'ok';
  document.body.classList.toggle('docker',page===2&&!!dock);
  Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-current',j===page));
  let h='<h1>'+esc(names[page]||['Scan history','Scan folders','Quarantine'][page-6])+'</h1>';
  if(page===0){
- h='<div class="hero"><div>'+icon(1,62)+'<div><h1>'+esc(heading)+'</h1><p>'+esc(sub)+'</p></div></div><div class="status '+tone+'">'+(preview?'Saved report':s.ok?'Scanner online':'Check connection')+'</div></div>';
+ h='<div class="hero"><div>'+icon(1,62)+'<div><h1>'+esc(heading)+'</h1><p>'+esc(sub)+'</p></div></div><div class="status '+tone+'">'+(preview?'Saved report':s.ok?'Scanner online':s.engineOnline?'Review required':'Check connection')+'</div></div>';
  h+='<div class="line">'+icon(n?9:1,34)+'<div><h2>'+(n?n+' review item'+(n===1?'':'s'):'No issues flagged in available records')+'</h2><p>'+esc(n?records.find(r=>r[0])[1]+' · See details in Notifications.':x?title(x)+' · '+when(x.finished_at||x.started_at):'Check the scanner and schedule.')+'</p></div>'+go(4,n?'Review items →':'View activity →')+'</div><div class="grid">'+[
  [6,'Scan folders',a?'View progress':preview?'View saved scope':s.folders?.length?s.folders.length+' approved':'Check approvals',7,'#75b0ff'],
  [7,'Scan schedule','browser local time',3,'#ffcb79'],[2,'Docker access',dock?dock.items.length+' saved containers':s.monitor?.dockerOK?count(s.monitor.docker.length)+' running':'Open a saved report',2,'#9cafff'],
  [1,'Protection','Scanner & quarantine',1,'#65e8c6'],[8,'Scan history',x?when(x.finished_at||x.started_at):'View results',6,'#86cfff'],[4,'Notifications',n+' for review',4,'#c9a5ff']].map(([k,t,d,j,c])=>'<button class="card" data-go="'+j+'">'+icon(k,48,c)+'<strong>'+t+'</strong><small>'+esc(d)+'</small></button>').join('')+'</div>';
  }
- if(page===1)h+=row('ClamAV engine',s.engine||s.reason||'Version unavailable',preview?'Saved report':s.ok?'Online':'Unavailable')+row('Scheduled scanning','Selected installer-approved folders. Check history to confirm completed runs.','Reported schedule')+row('Real-time scanning','Event alerts and scheduled scans do not block file access.','Unverified')+row('Quarantine','Review existing records. No automatic moves, restores or deletions from ZimaShield.',s.quarantine?count(s.quarantine.length)+' records':'Unavailable')+'<div class="tabs">'+go(7,'Scan folders')+go(8,'Review quarantine')+'</div>';
+ if(page===1)h+=row('ClamAV engine',s.engine||s.reason||'Version unavailable',preview?'Saved report':s.ok||s.engineOnline?'Online':'Unavailable')+row('Scheduled scanning','Selected installer-approved folders. Check history to confirm completed runs.','Reported schedule')+row('Real-time scanning','Event alerts and scheduled scans do not block file access.','Unverified')+row('Quarantine','Review existing records. No automatic moves, restores or deletions from ZimaShield.',s.quarantine?count(s.quarantine.length)+' records':'Unavailable')+'<div class="tabs">'+go(7,'Scan folders')+go(8,'Review quarantine')+'</div>';
  if(page===1&&s.monitor)h+=s.monitor.checks.map(r=>row(...r)).join('');
  if(page===2){
  if(s.monitor?.dockerOK&&!dock)h+='<p>Running containers · '+esc(when(new Date(s.monitor.ts*1000).toISOString()))+' · Configuration review</p>'+s.monitor.docker.map(d=>row(d.name,[d.condition,...d.flags].join(' · '),d.priority)).join('');
@@ -209,7 +209,7 @@ function render(){
  h+='<p role="status">'+esc(feedback)+'</p><div class="tabs">'+go(6,'Scan history')+'</div>'
  }
  if(page===8)h+='<p>Read-only records</p>'+(s.quarantine?.map(q=>row(q.original_path,q.signature,q.status)).join('')||(s.quarantine?'No quarantine records.':'Records unavailable.'));
- main.innerHTML=h+'<footer><span>'+(preview?'Offline example · synthetic data · No Cube connection':s.ok?'ClamAV checked '+esc(when(s.time))+' · browser local time':'ClamAV unavailable')+'</span><span>Badge counts issues in available records</span></footer>';
+ main.innerHTML=h+'<footer><span>'+(preview?'Offline example · synthetic data · No Cube connection':s.ok||s.engineOnline?'ClamAV checked '+esc(when(s.time))+' · browser local time':'ClamAV unavailable')+'</span><span>Badge counts issues in available records</span></footer>';
 }
 function show(i,f=0){page=i;filter=f;render()}
 function encodeState(o){const bytes=new TextEncoder().encode(JSON.stringify(o));let str='';for(let j=0;j<bytes.length;j+=4096)str+=String.fromCharCode(...bytes.slice(j,j+4096));return btoa(str)}
@@ -219,7 +219,13 @@ async function refresh(){
  try{
  const config=await json('/api/account/protection').catch(()=>null);if(config?.policy){selectedFolderNames=Object.fromEntries(Object.entries(config.folder_labels||{}).filter(([k,v])=>Object.prototype.hasOwnProperty.call(scheduleNames,k)&&typeof v==='string'&&v.length<=150));const p=config.policy,labels=group=>group.filter(x=>p.folders.includes(x)).map(x=>selectedFolderNames[x]||scheduleNames[x]).join(' · ');schedules=[['Every '+p.fast_minutes+' minutes',labels(['downloads','incoming'])],['Nightly at '+p.night_time,labels(['construction','documents'])],[[ 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][p.weekly_day]+' at '+p.weekly_time,labels(['gallery','media','photos','additional_photos'])]].filter(x=>x[1]);}
  const [health,engine,status,hist,storage,quar]=await Promise.all(['/health','/api/engine','/api/status','/api/history','/api/storage','/api/quarantine'].map(path=>json(path).catch(()=>null)));
- if(health?.ok!==true||health.clamav!=='PONG'||engine?.online!==true||!status||!('active' in status)||!Array.isArray(hist?.history)||!hist.history.every(scanOK)||status.active&&!scanOK(status.active))throw Error();
+ const engineOnline=engine?.online===true;
+ let reason='';
+ if(!engineOnline)reason='The dashboard could not reach ClamAV. Check scanner startup and the shared scanner network.';
+ else if(health?.ok!==true||health.clamav!=='PONG')reason='Protection checks failed. Check folder mounts and the incoming worker before scanning.';
+ else if(!status||typeof status!=='object'||!('active' in status)||status.active&&!scanOK(status.active))reason='Scan status is unavailable. Check dashboard logs.';
+ else if(!Array.isArray(hist?.history)||!hist.history.every(scanOK))reason='Scan history could not be verified. Check dashboard storage.';
+
  let monitor=null,incidents=null;
  try{const ev=await json('/api/shield/events');if(Array.isArray(ev.events)&&ev.events.every(x=>x&&Number.isSafeInteger(x.id)&&typeof x.file==='string'&&Number.isFinite(x.ts)&&Math.abs(x.ts)<1e11))incidents=ev.events}catch{}
  
@@ -228,7 +234,7 @@ async function refresh(){
  if(v.schema===1&&Number.isFinite(v.ts)&&Math.abs(Date.now()/1000-v.ts)<150&&['warnings','events','docker','checks','resolved'].every(k=>Array.isArray(v[k]))&&v.events.every(e=>Array.isArray(e)&&Number.isFinite(e[0])&&e[0]>=0&&e[0]<1e11)&&v.docker.every(d=>d&&Array.isArray(d.flags))&&v.checks.every(Array.isArray)&&v.resolved.every(r=>r&&Number.isSafeInteger(r.id)))monitor=v;
  }catch{}
  const folders=allowed(storage);
- state={ok:true,monitor,incidents,engine:engine.version,time:new Date().toISOString(),active:status.active,history:hist.history.filter(r=>r.status!=='running'),folders,quarantine:Array.isArray(quar?.items)?quar.items:null};
+ state={ok:!reason,reason,engineOnline,monitor,incidents,engine:engineOnline?engine.version:null,time:new Date().toISOString(),active:scanOK(status?.active)?status.active:null,history:(Array.isArray(hist?.history)?hist.history.filter(scanOK):[]).filter(r=>r.status!=='running'),folders,quarantine:Array.isArray(quar?.items)?quar.items:null};
  }catch{state={ok:false,reason:'Could not verify ClamAV and scan history. Check the dashboard connection.'}}
  finally{reading=false}
  if((page!==2||!dock)&&!(page===6&&$('details[open]'))&&!(page===7&&document.activeElement?.id==='folder'&&state.ok&&!state.active))render();

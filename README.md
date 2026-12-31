@@ -2,9 +2,11 @@
 
 ZimaShield helps you see which files ClamAV scanned, which files it skipped and which incidents need attention. It checks incoming files, runs scheduled scans and can send private phone alerts through **ntfy**. It reports detections without automatically moving or deleting files.
 
-**v0.7.0 R5.1 · Community test build · amd64**
+**v0.7.0 R5.2 · Community test build · amd64**
 
-R5.1 waits for ClamAV before scanning incoming files, retries failed scans and combines duplicate file-size warnings. A verified clean rescan can resolve an earlier scan error while keeping its history. Malware detections still require review.
+R5.2 lets you choose a free HTTPS port, optionally connect one Tailscale client and see separate scanner and protection warnings. The monitor sets private permissions on its own reports directory.
+
+ZimaShield waits for ClamAV before scanning incoming files, retries failed scans and combines duplicate file-size warnings. A verified clean rescan can resolve an earlier scan error while keeping its history. Malware detections still require review.
 
 For a fresh install, download the current helper again. Previously downloaded copies stay pinned to their original image. This installer does not upgrade existing devices.
 
@@ -16,8 +18,8 @@ For a fresh install, download the current helper again. Previously downloaded co
 
 For ZimaOS 1.8.1, [check the socket mappings](docs/install-r5.md#zimaos-181-storage-check) before confirming the import. Keep both socket folders in AppData. Using host `/etc` for runtime sockets can block startup on an OS upgrade.
 
-1. Open the downloaded HTML file locally. Enter your ZimaOS LAN IP and the full paths to two separate test folders. The helper runs offline.
-2. Choose **Prepare installation file** and keep the tab open. Use **Copy Compose** to import into ZimaOS **Install Custom App → Import → Docker Compose**. The four images download automatically, including the [public R5.1 image](https://github.com/Jacko88888/ZimaShield/actions/runs/52644011116). No local build, GitHub account or registry token is needed.
+1. Open the downloaded HTML file locally. Choose a free port (try 8443 if 8099 is busy). Enter your ZimaOS LAN IP and the full paths to two separate test folders. The helper runs offline.
+2. Choose **Prepare installation file** and keep the tab open. Use **Copy Compose** to import into ZimaOS **Install Custom App → Import → Docker Compose**. The four images download automatically, including the [public R5.2 image](https://github.com/Jacko88888/ZimaShield/actions/runs/52887998219). No local build, GitHub account or registry token is needed.
 3. Verify the private certificate as described in the [guide](docs/install-r5.md). Open ZimaShield and enter your one-time owner code. Save your separate recovery code.
 
 Use a disposable amd64 test device. This is a Custom App import. A clean native ZimaOS install and graphical update still need independent testing. The Docker collector has privileged socket access. See [security notes](SECURITY.md).
