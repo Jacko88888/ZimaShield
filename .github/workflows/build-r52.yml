@@ -1,0 +1,32 @@
+name: Build R5.2 candidate
+on:
+  push:
+    branches: [r52-installer-validation]
+    paths: ['r5/**', '.github/workflows/build-r52.yml']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and build
+        run: |
+          set -eu
+          python3 r5/scripts/verify-package.py
+          node --check r5/ZimaShield/dashboard/static/zimashield/shield.js
+          node r5/ZimaShield/tests/test_notification_coverage.cjs
+          docker build -f r5/ZimaShield/Dockerfile.native -t r52:test r5/ZimaShield
+          docker run --rm --network none -v "$PWD/r5:/package:ro" --entrypoint sh r52:test /package/scripts/run-tests.sh
+      - name: Publish immutable candidate for anonymous tests
+        run: |
+          set -eu
+          image="ghcr.io/jacko88888/zimashield-r5:r52-$GITHUB_SHA"
+          docker tag r52:test "$image"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          docker logout ghcr.io
