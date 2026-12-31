@@ -21,7 +21,7 @@ jobs:
           node --check r5/ZimaShield/dashboard/static/zimashield/shield.js
           node r5/ZimaShield/tests/test_notification_coverage.cjs
           docker build -f r5/ZimaShield/Dockerfile.native -t r52:test r5/ZimaShield
-          docker run --rm --network none -v "$PWD/r5:/package:ro" --entrypoint sh r52:test /package/scripts/run-tests.sh
+          docker run --rm --network none -v "$PWD/r5:/package:ro" -w /package/ZimaShield --entrypoint sh r52:test /package/scripts/run-tests.sh
       - name: Publish immutable candidate for anonymous tests
         run: |
           set -eu
